@@ -1,4 +1,4 @@
-# Suplik: Supla na zegarku Garmin
+# Suplik - Supla na zegarku Garmin
 
 ![Suplik - SUPLA na zegarku Garmin](grafiki/baner.png)
 
