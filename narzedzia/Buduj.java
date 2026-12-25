@@ -12,12 +12,17 @@ import java.util.stream.*;
  * Buduje Suplik.prg na komputerze użytkownika.
  *   java narzedzia/Buduj.java            pyta o token i pokazuje listę kanałów
  *   java narzedzia/Buduj.java --proba    sama kompilacja ze zmyślonymi danymi
+ *   java narzedzia/Buduj.java --sklep    plik Suplik.iq do sklepu Garmin (bez tokenu)
  *   --sdk KATALOG                        gdy SDK nie zostanie znalezione samo
  * Token i kanały trafiają tylko do katalogu tymczasowego (usuwanego) i do gotowego .prg.
  */
 public class Buduj {
     static final String ZEGAREK = "instinct2x";
     static final int NAJWIECEJ = 10;
+    // Identyfikatory w sklepie Garmin. Nie zmieniać: po nich sklep rozpoznaje aktualizacje.
+    static final String ID_WLASNA = "0c6a4c5b-b718-4cc8-b457-1d6009f799a0";
+    static final String ID_BETA = "be326bfa-0c76-49c5-babd-6a4b47fa10a3";
+    static final String ID_PUBLICZNA = "18e3bc2c-7aa5-4082-afe4-1ddafbcf6ab6";
     // Rodzaje mają te same numery co RODZAJ_... w source/Model.mc.
     static final String[] RODZAJE = {"światło / włącznik", "brama", "furtka / zamek", "roleta"};
     // Numery funkcji SUPLA. Bramy rolowanej (950) celowo nie ma: byłaby sterowana bez pytania.
@@ -36,6 +41,14 @@ public class Buduj {
             List<String> arg = Arrays.asList(a);
             int i = arg.indexOf("--sdk");
             Path sdk = znajdzSdk(i >= 0 && i + 1 < a.length ? a[i + 1] : null);
+            if (arg.contains("--sklep")) {
+                Path iq = zbudujSklep(Path.of("").toAbsolutePath(), sdk, pytajOBete());
+                System.out.println("\nGotowe: " + iq);
+                System.out.println("Ten plik wgraj na https://apps.garmin.com/en-US/developer/upload (nie ma w nim tokenu).");
+                System.out.println("Zrób kopię folderu z kluczem: " + klucz().getParent());
+                System.out.println("Bez tego klucza nie wgrasz później aktualizacji. Nikomu go nie dawaj.");
+                return;
+            }
             Dane dane = arg.contains("--proba")
                 ? new Dane("https://example.invalid", "PROBA.PROBA", List.of(
                     new Kanal(1, 0, "Światło"), new Kanal(2, 1, "Brama"), new Kanal(3, 2, "Furtka"), new Kanal(4, 3, "Roleta")))
@@ -82,6 +95,16 @@ public class Buduj {
             gotowe.add(n.isEmpty() ? w : new Kanal(w.numer(), w.rodzaj(), n));
         }
         return new Dane(serwer, token, gotowe);
+    }
+
+    static boolean pytajOBete() {
+        Console k = System.console();
+        if (k == null) throw new Blad("uruchom program w zwykłym oknie.");
+        System.out.println("1 - wersja beta (widzisz ją tylko Ty)\n2 - wersja publiczna (dla wszystkich)");
+        while (true) {
+            String s = linia(k, "Którą zbudować? [1/2] ");
+            if (s.equals("1") || s.equals("2")) return s.equals("1");
+        }
     }
 
     static String linia(Console k, String pytanie) {
@@ -257,32 +280,65 @@ public class Buduj {
     }
 
     static Path zbuduj(Path projekt, Path sdk, Dane d) throws Exception {
-        Path klucz = klucz();
-        Path tmp = Files.createTempDirectory("suplik");
+        Path tmp = przygotuj(projekt, "wersja-wlasna");
         try {
-            for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources")) kopiuj(projekt.resolve(co), tmp.resolve(co));
             Path lok = Files.createDirectories(tmp.resolve("lokalne"));
             Files.writeString(lok.resolve("polaczenie.xml"), "<strings>\n"
                 + "  <string id=\"Serwer\">" + xml(d.serwer()) + "</string>\n"
                 + "  <string id=\"Token\">" + xml(d.token()) + "</string>\n"
                 + "</strings>\n");
             Files.writeString(tmp.resolve("source/Kanaly.mc"), kodKanalow(d.kanaly()));
-            Path wyj = tmp.resolve("bin/Suplik.prg");
-            Files.createDirectories(wyj.getParent());
-            String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-            Process p = new ProcessBuilder(java, "-Xms256m", "-Dfile.encoding=UTF-8", "-Dapple.awt.UIElement=true",
-                "-jar", sdk.resolve("bin/monkeybrains.jar").toString(),
-                "-f", tmp.resolve("monkey.jungle").toString(), "-d", ZEGAREK, "-o", wyj.toString(),
-                "-y", klucz.toString(), "-r", "-w").directory(tmp.toFile()).redirectErrorStream(true).start();
-            String log = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            System.out.print(log.replace(d.token(), "[token]"));
-            if (p.waitFor() != 0 || !Files.exists(wyj)) throw new Blad("kompilacja zakończyła się błędem (szczegóły powyżej).");
-            Path cel = projekt.resolve("wynik/Suplik.prg");
-            Files.createDirectories(cel.getParent());
-            return Files.copy(wyj, cel, StandardCopyOption.REPLACE_EXISTING);
+            return kompiluj(projekt, tmp, sdk, "Suplik.prg", d.token(), "-d", ZEGAREK);
         } finally {
             usun(tmp);
         }
+    }
+
+    /** Wersja do sklepu: bez tokenu i kanałów, użytkownik wpisuje je w telefonie. */
+    static Path zbudujSklep(Path projekt, Path sdk, boolean beta) throws Exception {
+        Path tmp = przygotuj(projekt, "wersja-sklep");
+        try {
+            kopiuj(projekt.resolve("wersja-sklep/zasoby"), tmp.resolve("lokalne"));
+            zamien(tmp.resolve("manifest.xml"), ID_WLASNA, beta ? ID_BETA : ID_PUBLICZNA);
+            if (beta) zamien(tmp.resolve("resources/strings/strings.xml"), ">Suplik<", ">Suplik beta<");
+            return kompiluj(projekt, tmp, sdk, beta ? "Suplik-beta.iq" : "Suplik.iq", null, "-e");
+        } finally {
+            usun(tmp);
+        }
+    }
+
+    static void zamien(Path plik, String co, String naCo) throws IOException {
+        String s = Files.readString(plik);
+        if (!s.contains(co)) throw new Blad("nieoczekiwana zawartość pliku " + plik.getFileName() + ".");
+        Files.writeString(plik, s.replace(co, naCo));
+    }
+
+    /** Kopia projektu w katalogu tymczasowym, z plikami wybranej wersji dołożonymi do source. */
+    static Path przygotuj(Path projekt, String wersja) throws IOException {
+        Path tmp = Files.createTempDirectory("suplik");
+        for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources")) kopiuj(projekt.resolve(co), tmp.resolve(co));
+        try (Stream<Path> s = Files.list(projekt.resolve(wersja))) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".mc")).toList()) Files.copy(p, tmp.resolve("source").resolve(p.getFileName().toString()));
+        }
+        return tmp;
+    }
+
+    static Path kompiluj(Path projekt, Path tmp, Path sdk, String plik, String tajne, String... opcje) throws Exception {
+        Path klucz = klucz();
+        Path wyj = tmp.resolve("bin").resolve(plik);
+        Files.createDirectories(wyj.getParent());
+        String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        List<String> polecenie = new ArrayList<>(List.of(java, "-Xms256m", "-Dfile.encoding=UTF-8", "-Dapple.awt.UIElement=true",
+            "-jar", sdk.resolve("bin/monkeybrains.jar").toString(),
+            "-f", tmp.resolve("monkey.jungle").toString(), "-o", wyj.toString(), "-y", klucz.toString(), "-r", "-w"));
+        polecenie.addAll(List.of(opcje));
+        Process p = new ProcessBuilder(polecenie).directory(tmp.toFile()).redirectErrorStream(true).start();
+        String log = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        System.out.print(tajne == null ? log : log.replace(tajne, "[token]"));
+        if (p.waitFor() != 0 || !Files.exists(wyj)) throw new Blad("kompilacja zakończyła się błędem (szczegóły powyżej).");
+        Path cel = projekt.resolve("wynik").resolve(plik);
+        Files.createDirectories(cel.getParent());
+        return Files.copy(wyj, cel, StandardCopyOption.REPLACE_EXISTING);
     }
 
     static void kopiuj(Path z, Path d) throws IOException {

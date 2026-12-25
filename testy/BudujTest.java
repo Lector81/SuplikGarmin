@@ -46,12 +46,25 @@ public class BudujTest {
         blad(() -> Buduj.wybierz("1,2,3,4,5,6,7,8,9,10,11", Collections.nCopies(20, l.get(0))), "Najwyżej");
 
         Path projekt = Files.createTempDirectory("projekt");
-        for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources")) Buduj.kopiuj(Path.of(co), projekt.resolve(co));
+        for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources", "wersja-wlasna", "wersja-sklep")) Buduj.kopiuj(Path.of(co), projekt.resolve(co));
         Path sdk = Path.of(a[0]);
         Path prg = Buduj.zbuduj(projekt, sdk, new Buduj.Dane("https://x.pl", "TAJNY.TOKEN", List.of(new Buduj.Kanal(5, 0, "A & <B>"), new Buduj.Kanal(6, 1, "Ż\"\\n"))));
         String xml = Files.readString(prg);
         if (!xml.contains(">TAJNY.TOKEN<") || !xml.contains("[5, 0, \"A & <B>\"]") || !xml.contains("[6, 1, \"Ż'/n\"]")) throw new AssertionError(xml);
         if (Files.exists(projekt.resolve("lokalne")) || Files.exists(projekt.resolve("source/Kanaly.mc"))) throw new AssertionError("token został w projekcie");
+        String kod = Files.readString(Path.of("manifest.xml"));
+        rowne(kod.contains(Buduj.ID_WLASNA), true);
+        rowne(Set.of(Buduj.ID_WLASNA, Buduj.ID_BETA, Buduj.ID_PUBLICZNA).size(), 3);
+        for (boolean beta : new boolean[] {true, false}) {
+            Path iq = Buduj.zbudujSklep(projekt, sdk, beta);
+            rowne(iq.getFileName().toString(), beta ? "Suplik-beta.iq" : "Suplik.iq");
+            String t = Files.readString(iq);
+            if (!t.contains("opcja -e") || t.contains("TAJNY") || t.contains("module Kanaly")) throw new AssertionError(t);
+            if (!t.contains(beta ? Buduj.ID_BETA : Buduj.ID_PUBLICZNA) || t.contains(Buduj.ID_WLASNA)) throw new AssertionError(t);
+            rowne(t.contains("Suplik beta"), beta);
+            rowne(t.contains("class StartView"), true);
+        }
+        if (Files.readString(prg).contains("class StartView")) throw new AssertionError("wersja własna ma pliki sklepu");
         System.out.println("Narzędzie budujące: testy w porządku");
     }
 }

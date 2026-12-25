@@ -32,6 +32,11 @@ bo bez działającego czujnika nie wiadomo, w którą stronę pojedzie.
 
 `Zbuduj.bat --proba` sprawdza samą kompilację, bez tokenu.
 
+## Wersja do sklepu Garmin
+
+`Zbuduj-do-sklepu.bat` tworzy plik `.iq` bez tokenu i bez kanałów. Każdy użytkownik wpisuje je w telefonie,
+w ustawieniach aplikacji. Instrukcja, opis i grafiki są w folderze `sklep`.
+
 ## Bezpieczeństwo
 
 - Token wpisujesz sam, na swoim komputerze. Nie trafia do projektu ani na ekran, ale **jest zapisany w gotowym
@@ -43,6 +48,7 @@ bo bez działającego czujnika nie wiadomo, w którą stronę pojedzie.
 ## Dla programisty
 
 - `source/Model.mc` – logika kanału, `Klient.mc` – sieć, `Sterownik.mc` – łączy je z ekranami `ListaView.mc` i `KanalView.mc`.
+- `wersja-wlasna` i `wersja-sklep` – pliki dokładane przez `Buduj.java`: skąd aplikacja bierze token i kanały.
 - `Kanaly.mc` z wybranymi kanałami tworzy `Buduj.java` w katalogu tymczasowym.
 - Bramy: `OPEN_CLOSE`, a nie `OPEN`, bo `OPEN` i `CLOSE` serwer SUPLA sam ponawia (domyślnie 5 razy co minutę).
 - Bramy rolowane (funkcja 950) są pominięte: miałyby sterowanie rolety, bez pytania.
