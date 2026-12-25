@@ -19,7 +19,7 @@ Czego potrzebujesz:
 - telefonu połączonego z zegarkiem i z internetem
 
 Jak zacząć:
-1. W SUPLA Cloud utwórz osobisty token dostępu (Moje konto, Integracje, Osobiste tokeny dostępu) z prawami channels_r i channels_ea.
+1. W SUPLA Cloud utwórz osobisty token dostępu (Moje konto, Bezpieczeństwo, Osobiste tokeny dostępu) z prawami channels_r i channels_ea.
 2. Zapisz numery kanałów, które chcesz mieć na zegarku. Numer widać w adresie strony kanału.
 3. W telefonie otwórz ustawienia aplikacji Suplik. Wklej token i wpisz numery po przecinku, na przykład: 12, 34, 56. Możesz dodać własne nazwy: 12 Brama, 34 Lampa.
 4. Uruchom aplikację na zegarku.
