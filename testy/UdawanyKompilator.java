@@ -7,7 +7,7 @@ public class UdawanyKompilator {
         List<String> l = Arrays.asList(a);
         Path j = Path.of(l.get(l.indexOf("-f") + 1)), o = Path.of(l.get(l.indexOf("-o") + 1));
         if (!Files.exists(Path.of(l.get(l.indexOf("-y") + 1)))) System.exit(2);
-        String x = Files.readString(j.resolveSibling("lokalne/polaczenie.xml"));
+        String x = Files.readString(j.resolveSibling("lokalne/polaczenie.xml")) + Files.readString(j.resolveSibling("source/Kanaly.mc"));
         System.out.println(x);
         Files.writeString(o, x);
     }

@@ -1,6 +1,8 @@
 // Czyta pliki Monkey C prawdziwym parserem i tłumaczy prosty podzbiór języka na JavaScript.
 // To NIE zastępuje kompilatora Garmina: sprawdza składnię i logikę Model.mc.
 const fs = require("fs");
+// W Monkey C napisy porównuje się metodą equals.
+if (!String.prototype.equals) Object.defineProperty(String.prototype, "equals", { value(x) { return String(this) === x; } });
 const wtyczka = require("@markw65/prettier-plugin-monkeyc");
 
 function drzewo(plik) {
@@ -29,6 +31,7 @@ function js(n, ctx) {
     }
     case "BlockStatement": return `{\n${n.body.map(e).join("\n")}\n}`;
     case "IfStatement": return `if (${e(n.test)}) ${e(n.consequent)}${n.alternate ? " else " + e(n.alternate) : ""}`;
+    case "VariableDeclaration": return n.declarations.map((d) => `let ${nazwa(d.id)} = ${d.init ? e(d.init) : "null"};`).join("\n");
     case "ReturnStatement": return `return ${n.argument ? e(n.argument) : ""};`;
     case "ExpressionStatement": return e(n.expression) + ";";
     case "AssignmentExpression": return `${e(n.left)} ${n.operator} ${e(n.right)}`;
@@ -39,6 +42,7 @@ function js(n, ctx) {
     case "UnaryExpression": return `${n.operator}${e(n.argument)}`;
     case "ConditionalExpression": return `(${e(n.test)} ? ${e(n.consequent)} : ${e(n.alternate)})`;
     case "ParenthesizedExpression": return `(${e(n.expression)})`;
+    case "MemberExpression": return `${e(n.object)}.${nazwa(n.property)}`;
     case "CallExpression": return `${e(n.callee)}(${n.arguments.map(e).join(",")})`;
     case "Identifier": return ctx.czlonkowie.has(n.name) ? `this.${n.name}` : n.name;
     case "Literal": return n.value === null ? "null" : typeof n.value === "string" ? n.raw : String(n.value);
@@ -49,6 +53,7 @@ const nazwa = (x) => x.name || x.left?.name || x.id?.name || nazwa(x.argument ||
 
 function wczytajModel(plik) {
   const kod = js(drzewo(plik), { czlonkowie: new Set() });
-  return new Function(kod + "\nreturn { Model, FAZA_WOLNA, FAZA_ODCZYT, FAZA_ROZKAZ, FAZA_CZEKANIE, ROB_NIC, ROB_ODCZYT, ROB_WLACZ, ROB_WYLACZ, ROB_CZEKAJ };")();
+  const stale = [...kod.matchAll(/^const (\w+)/gm)].map((x) => x[1]);
+  return new Function(kod + `\nreturn { Model, ${stale.join(", ")} };`)();
 }
 module.exports = { drzewo, wczytajModel };

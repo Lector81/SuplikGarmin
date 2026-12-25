@@ -5,82 +5,143 @@ const path = require("path");
 const { drzewo, wczytajModel } = require("./monkeyc.js");
 const zrodla = path.join(__dirname, "..", "source");
 const M = wczytajModel(path.join(zrodla, "Model.mc"));
+const ROZKAZY = [M.ROB_WLACZ, M.ROB_WYLACZ, M.ROB_IMPULS_BRAMY, M.ROB_OTWORZ_FURTKE, M.ROB_ODSLON, M.ROB_STOP, M.ROB_ZASLON];
 
-function zeStanem(wlaczona) {
-  const m = new M.Model();
+function nowy(rodzaj) { const m = new M.Model(); m.initialize(rodzaj); return m; }
+function zeStanem(wlaczona, rodzaj = M.RODZAJ_SWIATLO, poz = null) {
+  const m = nowy(rodzaj);
   assert.equal(m.odswiez(), M.ROB_ODCZYT);
-  assert.equal(m.poOdczycie(200, true, wlaczona), M.ROB_NIC);
+  assert.equal(m.poOdczycie(200, true, wlaczona, poz), M.ROB_NIC);
   return m;
 }
 
 for (const p of fs.readdirSync(zrodla)) test("składnia " + p, () => { drzewo(path.join(zrodla, p)); });
 
-test("odczyt pokazuje stan i podpowiedź", () => {
-  const m = zeStanem(true);
-  assert.equal(m.opisStanu(), "Włączona");
-  assert.equal(m.opisPrzycisku(), "GPS: wyłącz");
-});
-
-test("włączenie potwierdzone odczytem", () => {
+test("światło: odczyt, włączenie, potwierdzenie odczytem", () => {
+  assert.equal(zeStanem(true).opisPrzycisku(), "GPS: wyłącz");
   const m = zeStanem(false);
-  assert.equal(m.nacisnietoStart(), M.ROB_WLACZ);
+  assert.equal(m.nacisnietoStart(true), M.ROB_WLACZ);
   assert.equal(m.poRozkazie(200), M.ROB_CZEKAJ);
   assert.equal(m.poCzekaniu(), M.ROB_ODCZYT);
-  assert.equal(m.poOdczycie(200, true, true), M.ROB_NIC);
-  assert.equal(m.stan, true);
+  assert.equal(m.poOdczycie(200, true, true, null), M.ROB_NIC);
+  assert.equal(m.opisStanu(), "Włączone");
 });
 
-test("przy nieznanym stanie przycisk tylko odczytuje", () => {
-  assert.equal(new M.Model().nacisnietoStart(), M.ROB_ODCZYT);
+test("światło: przy nieznanym stanie przycisk tylko odczytuje", () => {
+  assert.equal(nowy(M.RODZAJ_SWIATLO).nacisnietoStart(true), M.ROB_ODCZYT);
 });
 
 test("drugie naciśnięcie w trakcie rozkazu jest pomijane", () => {
   const m = zeStanem(false);
-  m.nacisnietoStart();
-  assert.equal(m.nacisnietoStart(), M.ROB_NIC);
+  m.nacisnietoStart(true);
+  assert.equal(m.nacisnietoStart(true), M.ROB_NIC);
   m.poRozkazie(200);
-  assert.equal(m.nacisnietoStart(), M.ROB_NIC);
+  assert.equal(m.nacisnietoStart(true), M.ROB_NIC);
 });
 
 test("odmowa i brak telefonu: komunikat, bez ponawiania", () => {
   for (const kod of [400, 401, 403, 404, 429, -104]) {
     const m = zeStanem(false);
-    m.nacisnietoStart();
+    m.nacisnietoStart(true);
     assert.equal(m.poRozkazie(kod), M.ROB_NIC);
     assert.notEqual(m.komunikat, "");
-    assert.equal(m.nacisnietoStart(), M.ROB_ODCZYT);
+    assert.equal(m.nacisnietoStart(true), M.ROB_ODCZYT);
   }
 });
 
 test("niepewny wynik prowadzi do odczytu, nie do powtórki", () => {
   for (const kod of [-300, -400, -2, 500, 503]) {
-    const m = zeStanem(false);
-    m.nacisnietoStart();
+    const m = zeStanem(true, M.RODZAJ_BRAMA);
+    m.nacisnietoStart(true);
+    m.potwierdzono(true);
     assert.equal(m.poRozkazie(kod), M.ROB_CZEKAJ);
     assert.equal(m.poCzekaniu(), M.ROB_ODCZYT);
+    assert.equal(m.poOdczycie(200, true, true, null), M.ROB_NIC);
+    assert.equal(m.komunikat, "Nie wiem, czy doszło");
   }
 });
 
 test("gdy lampa nie reaguje, kończy po trzech odczytach", () => {
   const m = zeStanem(false);
-  m.nacisnietoStart();
+  m.nacisnietoStart(true);
   let r = m.poRozkazie(200), odczyty = 0;
-  while (r === M.ROB_CZEKAJ) { m.poCzekaniu(); odczyty++; r = m.poOdczycie(200, true, false); }
+  while (r === M.ROB_CZEKAJ) { m.poCzekaniu(); odczyty++; r = m.poOdczycie(200, true, false, null); }
   assert.equal(odczyty, 3);
   assert.equal(m.komunikat, "Bez zmiany");
 });
 
-test("losowo: rozkaz powstaje tylko z naciśnięcia przycisku", () => {
+test("brama i furtka: GPS tylko pyta, rusza dopiero potwierdzenie", () => {
+  for (const [rodzaj, rozkaz] of [[M.RODZAJ_BRAMA, M.ROB_IMPULS_BRAMY], [M.RODZAJ_FURTKA, M.ROB_OTWORZ_FURTKE]]) {
+    const m = zeStanem(true, rodzaj);
+    assert.equal(m.opisPytania(), "Otworzyć?");
+    assert.equal(m.nacisnietoStart(true), M.ROB_PYTAJ);
+    assert.equal(m.potwierdzono(true), rozkaz);
+    assert.equal(m.potwierdzono(true), M.ROB_NIC);
+    m.poRozkazie(200); m.poCzekaniu();
+    assert.equal(m.poOdczycie(200, true, false, null), M.ROB_NIC);
+    assert.equal(m.komunikat, "Wysłano");
+  }
+});
+
+test("brama: stary stan jest najpierw odświeżany, a spóźnione Tak nie działa", () => {
+  const m = zeStanem(true, M.RODZAJ_BRAMA);
+  assert.equal(m.nacisnietoStart(false), M.ROB_ODCZYT);
+  assert.equal(m.poOdczycie(200, true, false, null), M.ROB_PYTAJ);
+  assert.equal(m.opisPytania(), "Ruszyć?");
+  assert.equal(m.potwierdzono(false), M.ROB_NIC);
+});
+
+test("brama offline: bez pytania i bez rozkazu", () => {
+  const m = nowy(M.RODZAJ_BRAMA);
+  m.nacisnietoStart(false);
+  assert.equal(m.poOdczycie(200, false, null, null), M.ROB_NIC);
+  assert.equal(m.potwierdzono(true), M.ROB_NIC);
+  m.odswiez();
+  assert.equal(m.poOdczycie(200, true, null, null), M.ROB_NIC, "stare pytanie nie wraca");
+});
+
+test("roleta: otwórz, stop, zamknij; stop działa podczas śledzenia ruchu", () => {
+  const m = zeStanem(null, M.RODZAJ_ROLETA, 100);
+  assert.equal(m.nacisnietoStart(true), M.ROB_WYBIERZ);
+  assert.equal(m.wybranoRolete(0), M.ROB_ODSLON);
+  assert.equal(m.wybranoRolete(2), M.ROB_NIC);
+  m.poRozkazie(200);
+  assert.equal(m.nacisnietoStart(true), M.ROB_WYBIERZ);
+  assert.equal(m.wybranoRolete(1), M.ROB_STOP);
+  m.poRozkazie(200); m.poCzekaniu();
+  assert.equal(m.nacisnietoStart(true), M.ROB_WYBIERZ);
+  assert.equal(m.wybranoRolete(2), M.ROB_ZASLON);
+});
+
+test("roleta: śledzenie kończy się po zatrzymaniu i zawsze ma koniec", () => {
+  for (const pozycje of [[90, 60, 30, 0, 0, 0], [...Array(30).keys()]]) {
+    const m = zeStanem(null, M.RODZAJ_ROLETA, 100);
+    m.wybranoRolete(0);
+    let r = m.poRozkazie(200), i = 0;
+    while (r === M.ROB_CZEKAJ) { m.poCzekaniu(); r = m.poOdczycie(200, true, null, pozycje[i++]); }
+    assert.ok(i <= 10);
+    if (pozycje.length === 6) { assert.equal(i, 5); assert.equal(m.opisStanu(), "Otwarta"); }
+    assert.equal(m.komunikat, "");
+  }
+});
+
+test("losowo: rozkaz powstaje tylko z właściwego przycisku", () => {
   let z = 7;
   const los = (n) => (z = (Math.imul(z, 1103515245) + 12345) >>> 0, (z >>> 16) % n);
   const kody = [200, 202, 401, 404, 500, -104, -300, -400];
-  const m = new M.Model();
-  let rozkazy = 0;
-  for (let i = 0; i < 50000; i++) {
-    const k = los(5);
-    const r = k === 0 ? m.nacisnietoStart() : k === 1 ? m.odswiez() : k === 2 ? m.poRozkazie(kody[los(8)])
-      : k === 3 ? m.poCzekaniu() : m.poOdczycie(kody[los(8)], los(4) > 0, [true, false, null][los(3)]);
-    if (r === M.ROB_WLACZ || r === M.ROB_WYLACZ) { assert.equal(k, 0); rozkazy++; }
+  const skad = { 0: "start", 1: "tak", 2: "tak", 3: "roleta" };
+  for (const rodzaj of [0, 1, 2, 3]) {
+    const m = nowy(rodzaj);
+    let rozkazy = 0;
+    for (let i = 0; i < 50000; i++) {
+      const k = ["start", "tak", "roleta", "odswiez", "poRozkazie", "poCzekaniu", "poOdczycie"][los(7)];
+      const r = k === "start" ? m.nacisnietoStart(los(2) > 0) : k === "tak" ? m.potwierdzono(los(2) > 0)
+        : k === "roleta" ? m.wybranoRolete(los(4)) : k === "odswiez" ? m.odswiez()
+        : k === "poRozkazie" ? m.poRozkazie(kody[los(8)]) : k === "poCzekaniu" ? m.poCzekaniu()
+        : m.poOdczycie(kody[los(3)], los(4) > 0, [true, false, null][los(3)], [null, 0, 50, 100][los(4)]);
+      if (ROZKAZY.includes(r)) { assert.equal(k, skad[rodzaj]); rozkazy++; }
+      m.opisStanu(); m.opisPrzycisku();
+    }
+    assert.ok(rozkazy > 100);
   }
-  assert.ok(rozkazy > 100);
 });

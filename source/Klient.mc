@@ -2,17 +2,16 @@ import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Rozmowa z SUPLA Cloud. Tokenu nie wolno nigdzie wypisywać (System.println).
+// Rozmowa z SUPLA Cloud o jednym kanale. Tokenu nie wolno nigdzie wypisywać (System.println).
 class Klient {
     private var _url as String;
     private var _token as String;
 
-    function initialize() {
+    function initialize(numer as Number) {
         // Wersja 2.1.0 API oddaje przy odczycie samo {connected, enabled, on, ...},
         // a nowsze także całą konfigurację kanału, zbędną w pamięci zegarka.
         _url = (WatchUi.loadResource(Rez.Strings.Serwer) as String)
-            + "/api/v2.1.0/channels/"
-            + (WatchUi.loadResource(Rez.Strings.Kanal) as String);
+            + "/api/v2.1.0/channels/" + numer;
         _token = WatchUi.loadResource(Rez.Strings.Token) as String;
     }
 
