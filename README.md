@@ -45,7 +45,7 @@ Suplik jest w fazie testów i nie ma go jeszcze publicznie w sklepie Connect IQ.
 Token to klucz, dzięki któremu zegarek może sterować Twoimi kanałami. Najwygodniej zrobić to **w przeglądarce w telefonie**, bo tam go potem wkleisz.
 
 1. Zaloguj się do [SUPLA Cloud](https://cloud.supla.org).
-2. Wejdź w **Moje konto → Integracje → Osobiste tokeny dostępu**.
+2. Wejdź w **Moje konto → Bezpieczeństwo → Osobiste tokeny dostępu**.
 3. Utwórz nowy token i nazwij go np. `Suplik`.
 4. W części **Kanały** włącz tylko dwa prawa:
    - ✅ **odczyt** (`channels_r`),
