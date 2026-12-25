@@ -1,6 +1,7 @@
+# Suplik: Supla na zegarku Garmin
+
 ![Suplik: SUPLA na zegarku Garmin](grafiki/baner.png)
 
-# Suplik: SUPLA na zegarku Garmin
 
 Włącz światło, otwórz bramę i zamknij rolety prosto z nadgarstka.
 Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników systemu SUPLA.
