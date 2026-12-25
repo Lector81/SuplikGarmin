@@ -1,6 +1,6 @@
-# Suplik - Supla na zegarku Garmin
+# Suplik – Supla na zegarku Garmin
 
-![Suplik - SUPLA na zegarku Garmin](grafiki/baner.png)
+![Suplik – SUPLA na zegarku Garmin](grafiki/baner.png)
 
 
 Włącz światło, otwórz bramę i zamknij rolety prosto z nadgarstka.
