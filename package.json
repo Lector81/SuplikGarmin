@@ -1,0 +1,6 @@
+{
+  "name": "suplik-garmin-testy",
+  "private": true,
+  "scripts": { "test": "node --test testy/*.test.js" },
+  "devDependencies": { "@markw65/prettier-plugin-monkeyc": "^1.0.71", "prettier": "^3.0.0" }
+}
