@@ -6,6 +6,7 @@ import java.nio.file.*;
 import java.security.*;
 import java.time.Duration;
 import java.util.*;
+import java.util.regex.*;
 import java.util.stream.*;
 
 /**
@@ -42,7 +43,8 @@ public class Buduj {
             int i = arg.indexOf("--sdk");
             Path sdk = znajdzSdk(i >= 0 && i + 1 < a.length ? a[i + 1] : null);
             if (arg.contains("--sklep")) {
-                Path iq = zbudujSklep(Path.of("").toAbsolutePath(), sdk, pytajOBete());
+                List<String> modele = modele(katalogGarmin().resolve("Devices"));
+                Path iq = zbudujSklep(Path.of("").toAbsolutePath(), sdk, pytajOBete(), modele);
                 System.out.println("\nGotowe: " + iq);
                 System.out.println("Ten plik wgraj na https://apps.garmin.com/en-US/developer/upload (nie ma w nim tokenu).");
                 System.out.println("Zrób kopię folderu z kluczem: " + klucz().getParent());
@@ -295,16 +297,65 @@ public class Buduj {
     }
 
     /** Wersja do sklepu: bez tokenu i kanałów, użytkownik wpisuje je w telefonie. */
-    static Path zbudujSklep(Path projekt, Path sdk, boolean beta) throws Exception {
+    static Path zbudujSklep(Path projekt, Path sdk, boolean beta, List<String> modele) throws Exception {
         Path tmp = przygotuj(projekt, "wersja-sklep");
         try {
             kopiuj(projekt.resolve("wersja-sklep/zasoby"), tmp.resolve("lokalne"));
             zamien(tmp.resolve("manifest.xml"), ID_WLASNA, beta ? ID_BETA : ID_PUBLICZNA);
+            zamien(tmp.resolve("manifest.xml"), "<iq:product id=\"" + ZEGAREK + "\"/>",
+                modele.stream().map(m -> "<iq:product id=\"" + m + "\"/>").collect(Collectors.joining("\n      ")));
+            System.out.println("Buduję dla " + modele.size() + " modeli. To może potrwać kilkanaście minut, nie zamykaj okna.");
             if (beta) zamien(tmp.resolve("resources/strings/strings.xml"), ">Suplik<", ">Suplik beta<");
             return kompiluj(projekt, tmp, sdk, beta ? "Suplik-beta.iq" : "Suplik.iq", null, "-e");
         } finally {
             usun(tmp);
         }
+    }
+
+    // Nawigacje i liczniki rowerowe: nie są zegarkami.
+    static final Pattern NIE_ZEGAREK = Pattern.compile("(edge|etrex|gpsmap|montana|oregon|rino).*");
+
+    /** Zegarki pobrane w Garmin SDK Manager, na których Suplik może działać. */
+    static List<String> modele(Path devices) throws IOException {
+        List<String> tak = new ArrayList<>(), nie = new ArrayList<>();
+        try (Stream<Path> s = Files.list(devices)) {
+            for (Path p : s.sorted().toList()) {
+                Path plik = p.resolve("compiler.json");
+                if (!Files.exists(plik)) continue;
+                String id = p.getFileName().toString(), powod;
+                try {
+                    Map<?, ?> m = (Map<?, ?>) new Json(Files.readString(plik)).calosc();
+                    if (m.get("deviceId") instanceof String d) id = d;
+                    powod = czemuNie(id, m);
+                } catch (RuntimeException e) {
+                    powod = "nieczytelny opis modelu";
+                }
+                if (powod == null) tak.add(id); else nie.add(id + " (" + powod + ")");
+            }
+        }
+        System.out.println("Modele w aplikacji (" + tak.size() + "): " + String.join(", ", tak));
+        if (!nie.isEmpty()) System.out.println("Pominięte (" + nie.size() + "): " + String.join(", ", nie));
+        if (tak.isEmpty()) throw new Blad("nie ma żadnego pasującego zegarka. Pobierz modele w Garmin SDK Manager, w zakładce Devices.");
+        return tak;
+    }
+
+    /** null = model pasuje. */
+    static String czemuNie(String id, Map<?, ?> m) {
+        if (!id.matches("[A-Za-z0-9_-]+")) return "nieznany identyfikator";
+        if (NIE_ZEGAREK.matcher(id).matches()) return "nie jest zegarkiem";
+        double pamiec = 0;
+        if (m.get("appTypes") instanceof List<?> l) for (Object x : l)
+            if (x instanceof Map<?, ?> t && "watchApp".equals(t.get("type")) && t.get("memoryLimit") instanceof Double d) pamiec = d;
+        if (pamiec == 0) return "nie obsługuje aplikacji";
+        if (pamiec < 96 * 1024) return "za mało pamięci";
+        if (!(m.get("partNumbers") instanceof List<?> czesci) || czesci.isEmpty()) return "brak wersji systemu";
+        for (Object x : czesci) {
+            if (!(x instanceof Map<?, ?> c) || !(c.get("connectIQVersion") instanceof String w) || !w.matches("[0-9]+[.][0-9]+.*")) return "brak wersji systemu";
+            String[] n = w.split("[.]");
+            int wersja = Integer.parseInt(n[0]) * 100 + Integer.parseInt(n[1].replaceAll("[^0-9].*", ""));
+            if (wersja < 302) return "za stary system " + w;
+        }
+        return null;
     }
 
     static void zamien(Path plik, String co, String naCo) throws IOException {
@@ -316,7 +367,8 @@ public class Buduj {
     /** Kopia projektu w katalogu tymczasowym, z plikami wybranej wersji dołożonymi do source. */
     static Path przygotuj(Path projekt, String wersja) throws IOException {
         Path tmp = Files.createTempDirectory("suplik");
-        for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources")) kopiuj(projekt.resolve(co), tmp.resolve(co));
+        for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources", "resources-round", "resources-rectangle"))
+            kopiuj(projekt.resolve(co), tmp.resolve(co));
         try (Stream<Path> s = Files.list(projekt.resolve(wersja))) {
             for (Path p : s.filter(x -> x.toString().endsWith(".mc")).toList()) Files.copy(p, tmp.resolve("source").resolve(p.getFileName().toString()));
         }

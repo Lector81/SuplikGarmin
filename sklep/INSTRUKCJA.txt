@@ -1,5 +1,14 @@
 JAK DODAĆ SUPLIKA DO SKLEPU GARMIN
 
+PRZED BUDOWANIEM: MODELE ZEGARKÓW
+
+Aplikacja powstaje dla wszystkich zegarków pobranych w programie Garmin SDK Manager.
+1. Otwórz Garmin SDK Manager i wejdź w zakładkę Devices.
+2. Pobierz wszystkie zegarki. Edge, eTrex, GPSMAP i inne nawigacje możesz pominąć.
+3. Zbuduj-do-sklepu.bat sam wybierze pasujące modele i wypisze, które dołączył, a które pominął.
+Gdy Garmin wyda nowy zegarek, pobierz go tak samo i wgraj aktualizację.
+
+
 CZĘŚĆ 1. BETA (widzisz ją tylko Ty)
 
 1. Uruchom Zbuduj-do-sklepu.bat i wybierz 1. Powstanie plik wynik\Suplik-beta.iq. Program nie pyta o token i nie ma go w pliku.

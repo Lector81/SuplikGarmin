@@ -26,7 +26,7 @@ Jak zacząć:
 
 Po zmianie ustawień zamknij aplikację na zegarku i otwórz ją ponownie.
 
-Przyciski: UP i DOWN przewijają listę, GPS zatwierdza, BACK wraca.
+Obsługa: UP i DOWN przewijają listę, START (na Instinct: GPS) zatwierdza, BACK wraca. Na zegarku dotykowym przesuń palcem, żeby przewinąć, i dotknij zaznaczonego wiersza, żeby zatwierdzić.
 
 Prywatność:
 Token i numery kanałów wpisujesz w ustawieniach aplikacji w telefonie, więc przechodzą one przez aplikację Garmin. Zegarek łączy się tylko z Twoim serwerem SUPLA. Autor aplikacji nie dostaje żadnych danych i nie ma własnego serwera. Token działa na wszystkie kanały konta. Po zgubieniu zegarka usuń token w SUPLA Cloud.
@@ -52,6 +52,8 @@ Getting started:
 3. Open the Suplik settings on your phone. Paste the token and enter the channel numbers separated by commas, for example: 12, 34, 56.
 4. Start the app on the watch.
 
+Controls: UP and DOWN scroll, START (GPS on Instinct) confirms, BACK goes back. On touch watches swipe to scroll and tap the highlighted row to confirm.
+
 After changing the settings, close the app on the watch and open it again.
 
 Privacy:
@@ -62,7 +64,7 @@ Suplik is not a product of SUPLA or Garmin and is not affiliated with them.
 
 CO NOWEGO (pole What's New)
 
-Pierwsza wersja: światła, bramy, furtki i rolety.
+Światła, bramy, furtki i rolety. Obsługa zegarków okrągłych, prostokątnych i dotykowych.
 
 
 NOTATKA DLA GARMINA (jeśli formularz ma takie pole)

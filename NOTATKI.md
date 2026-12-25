@@ -64,8 +64,16 @@ Użytkownik chce jednej aplikacji dla wszystkich, bez budowania osobno dla każd
 Wersje 0.1 i 0.2 miały kłopot z tokenem: ucięty przy kopiowaniu albo bez "=" na końcu. Wersja 0.3 sama uzupełnia "=".
 Limit: 10 kanałów, a pole z numerami i nazwami mieści 250 znaków.
 
+**Wersja 0.4 (25 grudnia 2026): wszystkie zegarki.** Użytkownik chce obsługi wszystkich modeli z rynku.
+Listę modeli tworzy `Buduj.java` z folderu Devices programu SDK Manager. Osobny układ dla ekranów okrągłych i prostokątnych,
+obsługa dotyku, na Instinct układ bez zmian. Sprawdzone testami i podglądem, jeszcze nie prawdziwym kompilatorem ani na innym zegarku.
+Wersja 0.4 się kompiluje (użytkownik wgrał ją do sklepu jako betę).
+
+**Wersja 0.5: kolory** na ekranach okrągłych i prostokątnych. Ekrany o ściętych rogach (Instinct) zostają czarno-białe.
+Światło żółte/szare, brama zielona (zamknięta) / pomarańczowa (otwarta), roleta niebieska, zaznaczenie zielone, błędy czerwone.
+
 ## Następne kroki
 
-1. Zrzuty ekranu i pełny opis do sklepu.
-2. Wersja publiczna, na początek z „(beta)” w nazwie.
-3. Kolejne modele zegarków (każdy trzeba pobrać w SDK Managerze i sprawdzić w symulatorze).
+1. Użytkownik buduje betę 0.5 i sprawdza ją na swoim zegarku.
+2. Sprawdzenie kilku modeli w symulatorze (np. Fenix 7, Forerunner 265, Venu 3).
+3. Zrzuty ekranu, pełny opis i wersja publiczna, na początek z „(beta)” w nazwie.

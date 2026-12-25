@@ -13,6 +13,7 @@ dodaj(Array, "size", function () { return this.length; });
 dodaj(Array, "add", function (x) { this.push(x); });
 const wtyczka = require("@markw65/prettier-plugin-monkeyc");
 
+const ODZIEDZICZONE = {};
 function drzewo(plik) {
   const t = fs.readFileSync(plik, "utf8");
   return wtyczka.parsers.monkeyc.parse(t, { filepath: plik, originalText: t });
@@ -33,8 +34,17 @@ function js(n, ctx) {
         else if (x.type === "FunctionDeclaration") metody.add(nazwa(x.id));
       }
       const c = { czlonkowie: new Set([...pola, ...metody]) };
-      return `class ${nazwa(n.id)} {\n${el.map((x) => x.type === "VariableDeclaration"
-        ? x.declarations.map((d) => `${nazwa(d.id)} = ${js(d.init, { czlonkowie: new Set() })};`).join("\n")
+      if (n.superClass) {
+        // Klasy ekranów (podgląd): pola nadklasy z naszych plików też należą do "this".
+        const nad = e(n.superClass);
+        for (const x of ODZIEDZICZONE[nad] || []) c.czlonkowie.add(x);
+        ODZIEDZICZONE[nazwa(n.id)] = [...c.czlonkowie];
+        c.nadklasa = nad;
+      }
+      const poczatek = n.superClass
+        ? `extends ${c.nadklasa} {\nconstructor(...a) { super(); if (new.target === ${nazwa(n.id)}) this.initialize(...a); }` : "{";
+      return `class ${nazwa(n.id)} ${poczatek}\n${el.map((x) => x.type === "VariableDeclaration"
+        ? x.declarations.map((d) => `${nazwa(d.id)} = ${d.init ? js(d.init, { czlonkowie: new Set() }) : "null"};`).join("\n")
         : `${nazwa(x.id)}(${x.params.map(nazwa).join(",")}) ${js(x.body, c)}`).join("\n")}\n}`;
     }
     case "BlockStatement": return `{\n${n.body.map(e).join("\n")}\n}`;
@@ -45,6 +55,7 @@ function js(n, ctx) {
     case "AssignmentExpression": return `${e(n.left)} ${n.operator} ${e(n.right)}`;
     case "BinaryExpression": case "LogicalExpression": {
       if (n.operator === "as") return e(n.left);
+      if (n.operator === "has") return `("${nazwa(n.right.argument)}" in ${e(n.left)})`;
       const op = { "==": "===", "!=": "!==" }[n.operator] || n.operator;
       return n.operator === "/" ? `Math.trunc(${e(n.left)} / ${e(n.right)})` : `(${e(n.left)} ${op} ${e(n.right)})`;
     }
@@ -59,7 +70,15 @@ function js(n, ctx) {
     case "ForStatement": return `for (${e(n.init).replace(/;$/, "")}; ${e(n.test)}; ${e(n.update)}) ${e(n.body)}`;
     case "UpdateExpression": return `${e(n.argument)}${n.operator}`;
     case "BreakStatement": return "break;";
-    case "CallExpression": return `${e(n.callee)}(${n.arguments.map(e).join(",")})`;
+    case "ModuleDeclaration": {
+      const f = n.body.body.map((x) => x.item || x).filter((x) => x.type === "FunctionDeclaration");
+      return `const ${nazwa(n.id)} = (() => {\n${f.map((x) => `function ${nazwa(x.id)}(${x.params.map(nazwa).join(",")}) ${e(x.body)}`).join("\n")}\nreturn { ${f.map((x) => nazwa(x.id)).join(", ")} };\n})();`;
+    }
+    case "NewExpression": return `new ${e(n.callee)}(${n.arguments.map(e).join(",")})`;
+    case "CallExpression":
+      if (ctx.nadklasa && n.callee.type === "MemberExpression" && nazwa(n.callee.property) === "initialize" && ctx.nadklasa.endsWith(nazwa(n.callee.object)))
+        return `super.initialize?.(${n.arguments.map(e).join(",")})`;
+      return `${e(n.callee)}(${n.arguments.map(e).join(",")})`;
     case "Identifier": return ctx.czlonkowie.has(n.name) ? `this.${n.name}` : n.name;
     case "Literal": return n.value === null ? "null" : typeof n.value === "string" ? n.raw : String(n.value);
     default: throw new Error("Nieobsługiwana konstrukcja: " + n.type);
@@ -72,4 +91,4 @@ function wczytajModel(...pliki) {
   const stale = [...kod.matchAll(/^const (\w+)/gm)].map((x) => x[1]);
   return new Function(kod + `\nreturn { Model, Parser: typeof Parser === "undefined" ? null : Parser, ${stale.join(", ")} };`)();
 }
-module.exports = { drzewo, wczytajModel };
+module.exports = { drzewo, wczytajModel, js };

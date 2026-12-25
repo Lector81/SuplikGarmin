@@ -155,7 +155,7 @@ class Model {
         // Przyjęty albo nie wiadomo (zgubiona odpowiedź, awaria serwera): sprawdzamy stan,
         // ale nie wysyłamy rozkazu drugi raz.
         if (rodzaj != RODZAJ_SWIATLO) {
-            _wynik = (kod >= 200 && kod < 300) ? "Wysłano" : "Nie wiem, czy doszło";
+            _wynik = (kod >= 200 && kod < 300) ? "Wysłano" : "Nie potwierdzono";
         }
         faza = FAZA_CZEKANIE;
         return ROB_CZEKAJ;
@@ -244,6 +244,11 @@ class Model {
         return "Błąd " + kod;
     }
 
+    // Na kolorowym ekranie taki komunikat jest czerwony.
+    function czyBlad() as Boolean {
+        return !komunikat.equals("") && !komunikat.equals("Wysłano");
+    }
+
     function opisStanu() as String {
         if (faza == FAZA_ROZKAZ || (faza == FAZA_CZEKANIE && rodzaj == RODZAJ_SWIATLO)) {
             return "Wysyłam...";
@@ -269,20 +274,21 @@ class Model {
         return stan ? "Zamknięta" : "Otwarta";
     }
 
+    // Co zrobi zatwierdzenie. Nazwę przycisku dodaje ekran.
     function opisPrzycisku() as String {
         if (rodzaj == RODZAJ_ROLETA) {
-            return faza == FAZA_ROZKAZ ? "" : "GPS: steruj";
+            return faza == FAZA_ROZKAZ ? "" : "steruj";
         }
         if (faza != FAZA_WOLNA) {
             return "";
         }
         if (!odczytany) {
-            return "GPS: sprawdź";
+            return "sprawdź";
         }
         if (rodzaj == RODZAJ_SWIATLO) {
-            return stan ? "GPS: wyłącz" : "GPS: włącz";
+            return stan ? "wyłącz" : "włącz";
         }
-        return opisPytania().equals("Otworzyć?") ? "GPS: otwórz" : "GPS: rusz";
+        return opisPytania().equals("Otworzyć?") ? "otwórz" : "rusz";
     }
 
     // Impuls bramy działa jak pilot: raz otwiera, raz zamyka. "Otworzyć?" pokazujemy,
