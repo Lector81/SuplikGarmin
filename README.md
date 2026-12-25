@@ -1,59 +1,169 @@
-# Suplik – Supla na zegarku
+![Suplik: Twój dom z SUPLA na zegarku](sklep/baner-1440x720.png)
 
-Nieoficjalna, hobbystyczna i darmowa aplikacja na zegarki Garmin do sterowania domem przez SUPLA.
+# Suplik: SUPLA na zegarku Garmin
 
-**Stan:** lista kanałów (światła, bramy, furtki, rolety) działa na zegarku.
+Włącz światło, otwórz bramę i zamknij rolety prosto z nadgarstka.
+Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników systemu SUPLA.
 
-Pierwszy zegarek: Garmin Instinct 2X Solar.
+![Ekrany Suplika na okrągłym, kolorowym zegarku](grafiki/ekrany-kolorowe.png)
 
-## Przyciski
+*Grafiki są poglądowe. Na Twoim zegarku czcionki i rozmiary mogą się trochę różnić.*
 
-| Ekran | GPS | UP / DOWN | BACK |
-|---|---|---|---|
-| Lista kanałów | wejdź w kanał | przewiń | wyjście |
-| Światło | włącz lub wyłącz | odśwież stan | lista |
-| Brama, furtka | pokaż pytanie | odśwież stan | lista |
-| Pytanie „Otworzyć?” | zatwierdź zaznaczone (na początku „Nie”) | zmień Nie/Tak | anuluj |
-| Roleta | wybór: otwórz, stop, zamknij | odśwież stan | lista |
+**Spis treści:**
+[Co potrafi](#co-potrafi) ·
+[Czego potrzebujesz](#czego-potrzebujesz) ·
+[Instalacja](#1-zainstaluj-aplikację) ·
+[Token](#2-pobierz-token-z-supla-cloud) ·
+[ID kanałów](#3-znajdź-id-kanałów) ·
+[Ustawienia](#4-wpisz-ustawienia-w-telefonie) ·
+[Obsługa](#5-uruchom-suplika-na-zegarku) ·
+[Problemy](#coś-nie-działa) ·
+[Bezpieczeństwo](#bezpieczeństwo-i-prywatność)
 
-Rozkaz dla bramy to jeden impuls, jak z pilota: może ją otworzyć, zamknąć albo zatrzymać.
-„Otworzyć?” widać, gdy czujnik podaje, że brama jest zamknięta. W innym razie pytanie brzmi „Ruszyć?”,
-bo bez działającego czujnika nie wiadomo, w którą stronę pojedzie.
+## Co potrafi
 
-## Jak zbudować (Windows)
+| Kanał | Co zrobisz z zegarka |
+|---|---|
+| 💡 Światła i włączniki | włączysz, wyłączysz, sprawdzisz stan |
+| 🚗 Bramy i furtki | otworzysz lub ruszysz, zawsze po osobnym pytaniu |
+| 🪟 Rolety | otworzysz, zatrzymasz, zamkniesz, sprawdzisz położenie |
 
-1. Zainstaluj [Temurin JDK 21](https://adoptium.net) i [Garmin SDK Manager](https://developer.garmin.com/connect-iq/sdk/).
-   W SDK Managerze zaloguj się swoim kontem Garmin, pobierz najnowsze SDK, a w zakładce *Devices* model Instinct 2X Solar.
-2. W SUPLA Cloud utwórz osobisty token dostępu (*Moje konto → Integracje → Osobiste tokeny dostępu*)
-   tylko z prawami `channels_r` (odczyt kanałów) i `channels_ea` (wykonywanie akcji na kanałach).
-3. Uruchom `Zbuduj.bat`. Zapyta o token, pokaże listę Twoich kanałów z SUPLA (tylko odczyt), a Ty wybierzesz
-   najwyżej 10 i ich kolejność. Potem zbuduje `wynik/Suplik.prg`.
-4. Podłącz zegarek kablem USB i skopiuj ten plik do folderu `GARMIN\APPS`.
+Na zegarku możesz mieć do **10 kanałów**, w wybranej przez siebie kolejności.
 
-`Zbuduj.bat --proba` sprawdza samą kompilację, bez tokenu.
+## Czego potrzebujesz
 
-## Wersja do sklepu Garmin
+- zegarka Garmin z Connect IQ 3.2 lub nowszym (aplikacja była dotąd sprawdzona na Instinct 2X Solar),
+- telefonu połączonego z zegarkiem i z internetem, z aplikacjami **Garmin Connect** i **Connect IQ**,
+- konta w **SUPLA Cloud** z dodanymi urządzeniami.
 
-`Zbuduj-do-sklepu.bat` tworzy plik `.iq` bez tokenu i bez kanałów. Każdy użytkownik wpisuje je w telefonie,
-w ustawieniach aplikacji. Instrukcja, opis i grafiki są w folderze `sklep`.
+## 1. Zainstaluj aplikację
 
-## Bezpieczeństwo
+Suplik jest w fazie testów i nie ma go jeszcze publicznie w sklepie Connect IQ. Link pojawi się tutaj po publikacji.
 
-- Token wpisujesz sam, na swoim komputerze. Nie trafia do projektu ani na ekran, ale **jest zapisany w gotowym
-  `Suplik.prg`**. Nie wysyłaj nikomu tego pliku.
-- Token SUPLA nie wygasa. Działa na wszystkie kanały konta, nie tylko na te wybrane. Po zgubieniu zegarka usuń go w SUPLA Cloud.
-- Klucz podpisu powstaje w folderze domowym `SuplikGarmin-klucz`, poza projektem.
-- Aplikacja nigdy sama nie ponawia rozkazu. Po niepewnej odpowiedzi tylko odczytuje stan.
+## 2. Pobierz token z SUPLA Cloud
 
-## Dla programisty
+Token to klucz, dzięki któremu zegarek może sterować Twoimi kanałami. Najwygodniej zrobić to **w przeglądarce w telefonie**, bo tam go potem wkleisz.
 
-- `source/Model.mc` – logika kanału, `Klient.mc` – sieć, `Sterownik.mc` – łączy je z ekranami `ListaView.mc` i `KanalView.mc`.
-- `wersja-wlasna` i `wersja-sklep` – pliki dokładane przez `Buduj.java`: skąd aplikacja bierze token i kanały.
-- `Kanaly.mc` z wybranymi kanałami tworzy `Buduj.java` w katalogu tymczasowym.
-- Bramy: `OPEN_CLOSE`, a nie `OPEN`, bo `OPEN` i `CLOSE` serwer SUPLA sam ponawia (domyślnie 5 razy co minutę).
-- Bramy rolowane (funkcja 950) są pominięte: miałyby sterowanie rolety, bez pytania.
-- Garmin nie ma metody PATCH, której SUPLA używa do akcji. Wysyłamy POST z nagłówkiem
-  `X-HTTP-Method-Override: PATCH`, który serwer (Symfony) traktuje jak PATCH.
-- Zegarek używa API `v2.1.0`, bo jego odpowiedź to samo `{connected, enabled, on, …}`.
-- Domyślny limit SUPLA w kodzie serwera: 1000 zapytań na godzinę na użytkownika. Publiczne serwery mogą mieć inny.
-- Testy: `npm install && npm test` (składnia i logika) oraz `sh testy/buduj.sh` (narzędzie budujące, udawany kompilator).
+1. Zaloguj się do [SUPLA Cloud](https://cloud.supla.org).
+2. Wejdź w **Moje konto → Integracje → Osobiste tokeny dostępu**.
+3. Utwórz nowy token i nazwij go np. `Suplik`.
+4. W części **Kanały** włącz tylko dwa prawa:
+   - ✅ **odczyt** (`channels_r`),
+   - ✅ **wykonywanie akcji** (`channels_ea`).
+
+   Resztę zostaw wyłączoną.
+
+5. Zapisz i skopiuj token **przyciskiem kopiowania**.
+
+> [!IMPORTANT]
+> SUPLA pokazuje token tylko raz. Zapisz go od razu, najlepiej w menedżerze haseł. Jeśli go zgubisz, utwórz nowy, a stary unieważnij.
+
+![Budowa tokenu: początek, kropka i dalszy ciąg](grafiki/token.png)
+
+Znaki `==` na końcu też należą do tokenu.
+
+## 3. Znajdź ID kanałów
+
+1. W SUPLA Cloud otwórz listę kanałów.
+2. Na kafelku kanału znajdź napis **ID** i liczbę, np. `ID 1234`.
+3. Zapisz ID każdego kanału, który chcesz mieć na zegarku.
+
+To samo ID jest na końcu adresu strony kanału: `.../channels/1234`.
+
+> [!NOTE]
+> Na kafelku jest też ID lokalizacji, obok jej nazwy. Tego nie wpisuj.
+
+## 4. Wpisz ustawienia w telefonie
+
+1. Otwórz aplikację **Connect IQ** i wejdź w swój zegarek.
+2. Na liście aplikacji wybierz **Suplik → Ustawienia**.
+3. W polu **Token SUPLA** wklej cały token.
+4. W polu **Numery kanałów** wpisz kanały na jeden z dwóch sposobów.
+
+![Dwa sposoby wpisania kanałów: same ID albo ID z nazwą](grafiki/ustawienia.png)
+
+### Sposób 1: same ID
+
+```
+1234, 1250, 1301
+```
+
+Zegarek pobierze nazwy z SUPLA Cloud. To najszybszy sposób.
+
+### Sposób 2: ID z własną nazwą
+
+```
+1234 Brama, 1250 Roleta, 1301 Oświetlenie
+```
+
+Zegarek pokaże Twoje nazwy, a w SUPLA nic się nie zmieni. Przydaje się, gdy nazwy w SUPLA są długie.
+
+### Zasady
+
+- Kanały oddzielaj **przecinkami**.
+- Kolejność w tym polu to kolejność na zegarku.
+- Oba sposoby możesz łączyć: `1234 Brama, 1250, 1301`.
+- Najlepiej wyglądają nazwy do ok. 12 znaków. Dłuższe zegarek skróci.
+- Nazwa nie może zaczynać się od cyfry. Zamiast `1250 2 piętro` wpisz `1250 Piętro 2`.
+
+Na koniec zapisz ustawienia i **zsynchronizuj zegarek** w Garmin Connect.
+
+## 5. Uruchom Suplika na zegarku
+
+Za pierwszym razem zobaczysz „Pobieram kanały”, a potem swoją listę.
+
+| Chcę | Zegarek z przyciskami | Zegarek dotykowy |
+|---|---|---|
+| przewinąć listę | UP / DOWN | przesuń palcem w górę lub w dół |
+| zatwierdzić | START (na Instinct: GPS) | dotknij zaznaczonego wiersza lub przycisku |
+| wrócić | BACK | przesuń palcem w prawo lub BACK |
+| odświeżyć stan kanału | UP / DOWN na ekranie kanału | przesuń palcem na ekranie kanału |
+
+**Brama i furtka:** zegarek najpierw pyta, a zaznaczone jest „Nie”. Przejdź na „Tak” i zatwierdź. Brama dostaje jeden impuls, jak z pilota. Gdy czujnik nie potwierdza, że jest zamknięta, zobaczysz pytanie „Ruszyć?”, bo może wtedy ruszyć w dowolną stronę.
+
+> [!WARNING]
+> Ruszaj bramą tylko wtedy, gdy ją widzisz i nikogo nie ma na jej drodze.
+
+Na Instinctach z dwukolorowym ekranem Suplik jest czarno-biały:
+
+![Ekrany Suplika na zegarku Instinct 2X](grafiki/ekrany-instinct.png)
+
+## Zmiana kanałów lub nazw
+
+Popraw pole **Numery kanałów** w telefonie, zapisz i zsynchronizuj zegarek. Potem zamknij Suplika i otwórz go ponownie.
+
+Jeśli zmienisz nazwę kanału w SUPLA Cloud, zegarek sam tego nie zauważy. Zmień wtedy cokolwiek w polu z numerami, np. dopisz przecinek na końcu.
+
+## Coś nie działa?
+
+| Komunikat na zegarku | Co zrobić |
+|---|---|
+| Wpisz token w telefonie | Uzupełnij ustawienia i zsynchronizuj zegarek. |
+| Token bez kropki | Token się uciął. Skopiuj go jeszcze raz przyciskiem kopiowania. |
+| Zły koniec tokenu | Brakuje części po kropce. Wklej cały token. |
+| Zły token | Token jest unieważniony lub przepisany z błędem. Utwórz nowy. |
+| Brak uprawnień | Sprawdź, czy token ma prawa `channels_r` i `channels_ea` i czy kanał jest na Twoim koncie. |
+| Popraw numery kanałów | Wpisz numery po przecinku, np. `1234, 1250`. |
+| Brak kanału | Sprawdź ID kanału w SUPLA Cloud. |
+| Kanału … zegarek nie obsługuje | Suplik obsługuje światła, włączniki, bramy, furtki i rolety. Usuń ten numer. |
+| Brak telefonu | Sprawdź Bluetooth i czy Garmin Connect działa w telefonie. |
+| Offline | Urządzenie SUPLA nie ma połączenia z internetem. |
+| Nie potwierdzono | Nie wiadomo, czy rozkaz dotarł. Sprawdź stan, zanim go powtórzysz. |
+
+**Zmiany z telefonu nie docierają?** Zsynchronizuj zegarek w Garmin Connect jeszcze raz, a potem zamknij i otwórz Suplika.
+
+## Bezpieczeństwo i prywatność
+
+- **Nikomu nie dawaj tokenu** i nie pokazuj go na zrzutach ekranu. Kto go ma, może sterować wszystkimi kanałami na Twoim koncie, nie tylko tymi z zegarka.
+- **Po zgubieniu zegarka lub telefonu** unieważnij token w SUPLA Cloud.
+- Ustawienia i połączenia przechodzą przez aplikację Garmin w telefonie. Zegarek łączy się tylko z Twoim serwerem SUPLA.
+- Autor nie zbiera żadnych danych i nie ma własnego serwera.
+- Suplik nigdy sam nie powtarza rozkazu.
+
+## Dla ciekawych kodu
+
+Budowanie aplikacji i opis kodu znajdziesz w pliku [BUDOWANIE.md](BUDOWANIE.md).
+
+---
+
+Suplik jest projektem hobbystycznym. Nie jest produktem firm SUPLA ani Garmin i nie jest z nimi powiązany.

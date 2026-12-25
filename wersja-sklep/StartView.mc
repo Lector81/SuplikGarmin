@@ -96,7 +96,7 @@ class StartView extends WatchUi.View {
         var numer = k[0] as Number;
         if (kod != 200 || !(dane instanceof Dictionary)) {
             var opis = (new Model(RODZAJ_SWIATLO)).opisBledu(kod);
-            koniec((kod == 403 || kod == 404) ? opis + ": " + numer : opis + ". GPS: ponów");
+            koniec((kod == 403 || kod == 404) ? opis + ": " + numer : opis + ". " + Rysunki.nazwaPrzycisku() + ": ponów");
             return;
         }
         var f = dane["functionId"];
@@ -125,17 +125,18 @@ class StartView extends WatchUi.View {
         var h = dc.getHeight();
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
-        var okno = null;
-        if (WatchUi has :getSubscreen) {
-            okno = WatchUi.getSubscreen();
+        var okno = Rysunki.okienko();
+        if (okno == null) {
+            var y = h * 22 / 100;
+            Rysunki.wiersz(dc, y, Graphics.FONT_SMALL, "Suplik");
+            var u = Graphics.fitTextToArea(_tekst, Graphics.FONT_XTINY, w * 76 / 100, h * 46 / 100, true);
+            dc.drawText(w / 2, h * 55 / 100, Graphics.FONT_XTINY, u == null ? "" : u,
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            return;
         }
-        var gora = h / 4;
-        var tytulX = w / 2;
-        if (okno != null) {
-            gora = okno.y + okno.height;
-            tytulX = okno.x / 2 + 6;
-            Rysunki.pytajnik(dc, okno.x + okno.width / 2, okno.y + okno.height / 2);
-        }
+        var gora = okno.y + okno.height;
+        var tytulX = okno.x / 2 + 6;
+        Rysunki.pytajnik(dc, okno.x + okno.width / 2, okno.y + okno.height / 2);
         Rysunki.napis(dc, tytulX, gora / 2 + 6, w / 2, Graphics.FONT_XTINY, "Suplik");
         var t = Graphics.fitTextToArea(_tekst, Graphics.FONT_XTINY, w - 28, h - gora - 14, true);
         dc.drawText(w / 2, gora + (h - gora) / 2 - 4, Graphics.FONT_XTINY, t == null ? "" : t,
@@ -143,16 +144,15 @@ class StartView extends WatchUi.View {
     }
 }
 
-class StartDelegate extends WatchUi.BehaviorDelegate {
+class StartDelegate extends ZatwierdzDelegate {
     private var _widok as StartView;
 
     function initialize(widok as StartView) {
-        BehaviorDelegate.initialize();
+        ZatwierdzDelegate.initialize();
         _widok = widok;
     }
 
-    function onSelect() as Boolean {
+    function zatwierdz() as Void {
         _widok.odNowa();
-        return true;
     }
 }

@@ -21,7 +21,7 @@ for (const f of ["source", "wersja-wlasna", "wersja-sklep"]) {
 }
 
 test("światło: odczyt, włączenie, potwierdzenie odczytem", () => {
-  assert.equal(zeStanem(true).opisPrzycisku(), "GPS: wyłącz");
+  assert.equal(zeStanem(true).opisPrzycisku(), "wyłącz");
   const m = zeStanem(false);
   assert.equal(m.nacisnietoStart(true), M.ROB_WLACZ);
   assert.equal(m.poRozkazie(200), M.ROB_CZEKAJ);
@@ -48,6 +48,7 @@ test("odmowa i brak telefonu: komunikat, bez ponawiania", () => {
     m.nacisnietoStart(true);
     assert.equal(m.poRozkazie(kod), M.ROB_NIC);
     assert.notEqual(m.komunikat, "");
+    assert.equal(m.czyBlad(), true);
     assert.equal(m.nacisnietoStart(true), M.ROB_ODCZYT);
   }
 });
@@ -60,7 +61,7 @@ test("niepewny wynik prowadzi do odczytu, nie do powtórki", () => {
     assert.equal(m.poRozkazie(kod), M.ROB_CZEKAJ);
     assert.equal(m.poCzekaniu(), M.ROB_ODCZYT);
     assert.equal(m.poOdczycie(200, true, true, null), M.ROB_NIC);
-    assert.equal(m.komunikat, "Nie wiem, czy doszło");
+    assert.equal(m.komunikat, "Nie potwierdzono");
   }
 });
 
@@ -83,6 +84,7 @@ test("brama i furtka: GPS tylko pyta, rusza dopiero potwierdzenie", () => {
     m.poRozkazie(200); m.poCzekaniu();
     assert.equal(m.poOdczycie(200, true, false, null), M.ROB_NIC);
     assert.equal(m.komunikat, "Wysłano");
+    assert.equal(m.czyBlad(), false);
   }
 });
 

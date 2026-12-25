@@ -46,21 +46,35 @@ public class BudujTest {
         blad(() -> Buduj.wybierz("1,2,3,4,5,6,7,8,9,10,11", Collections.nCopies(20, l.get(0))), "Najwyżej");
 
         Path projekt = Files.createTempDirectory("projekt");
-        for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources", "wersja-wlasna", "wersja-sklep")) Buduj.kopiuj(Path.of(co), projekt.resolve(co));
+        for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources", "wersja-wlasna", "wersja-sklep", "resources-round", "resources-rectangle")) Buduj.kopiuj(Path.of(co), projekt.resolve(co));
         Path sdk = Path.of(a[0]);
         Path prg = Buduj.zbuduj(projekt, sdk, new Buduj.Dane("https://x.pl", "TAJNY.TOKEN", List.of(new Buduj.Kanal(5, 0, "A & <B>"), new Buduj.Kanal(6, 1, "Ż\"\\n"))));
         String xml = Files.readString(prg);
         if (!xml.contains(">TAJNY.TOKEN<") || !xml.contains("[5, 0, \"A & <B>\"]") || !xml.contains("[6, 1, \"Ż'/n\"]")) throw new AssertionError(xml);
         if (Files.exists(projekt.resolve("lokalne")) || Files.exists(projekt.resolve("source/Kanaly.mc"))) throw new AssertionError("token został w projekcie");
+        Path dev = Files.createTempDirectory("dev");
+        String[][] opisy = {{"fenix7", "786432", "5.0.0"}, {"instinct2x", "98304", "3.4.0"}, {"fenix5", "131072", "3.1.0"}, {"edge1040", "1048576", "5.0.0"}, {"fr55", "65536", "3.4.0"}, {"fenix10x", "786432", "10.0.1"}};
+        for (String[] o : opisy) {
+            Files.createDirectories(dev.resolve(o[0]));
+            Files.writeString(dev.resolve(o[0]).resolve("compiler.json"), "{\"deviceId\":\"" + o[0] + "\",\"appTypes\":[{\"memoryLimit\":1000,\"type\":\"datafield\"},{\"memoryLimit\":" + o[1]
+                + ",\"type\":\"watchApp\"}],\"partNumbers\":[{\"connectIQVersion\":\"" + o[2] + "\",\"number\":\"006\"}]}");
+        }
+        Files.createDirectories(dev.resolve("zepsuty"));
+        Files.writeString(dev.resolve("zepsuty/compiler.json"), "{");
+        List<String> modele = Buduj.modele(dev);
+        rowne(modele, List.of("fenix10x", "fenix7", "instinct2x"));
+        blad(() -> Buduj.modele(Files.createTempDirectory("pusty")), "nie ma żadnego");
+
         String kod = Files.readString(Path.of("manifest.xml"));
         rowne(kod.contains(Buduj.ID_WLASNA), true);
         rowne(Set.of(Buduj.ID_WLASNA, Buduj.ID_BETA, Buduj.ID_PUBLICZNA).size(), 3);
         for (boolean beta : new boolean[] {true, false}) {
-            Path iq = Buduj.zbudujSklep(projekt, sdk, beta);
+            Path iq = Buduj.zbudujSklep(projekt, sdk, beta, modele);
             rowne(iq.getFileName().toString(), beta ? "Suplik-beta.iq" : "Suplik.iq");
             String t = Files.readString(iq);
             if (!t.contains("opcja -e") || t.contains("TAJNY") || t.contains("module Kanaly")) throw new AssertionError(t);
             if (!t.contains(beta ? Buduj.ID_BETA : Buduj.ID_PUBLICZNA) || t.contains(Buduj.ID_WLASNA)) throw new AssertionError(t);
+            for (String m : modele) rowne(t.contains("<iq:product id=\"" + m + "\"/>"), true);
             rowne(t.contains("Suplik beta"), beta);
             rowne(t.contains("class StartView"), true);
         }
