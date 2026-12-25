@@ -1,13 +1,13 @@
-![Suplik: Twój dom z SUPLA na zegarku](sklep/baner-1440x720.png)
+![Suplik: SUPLA na zegarku Garmin](grafiki/baner.png)
 
 # Suplik: SUPLA na zegarku Garmin
 
 Włącz światło, otwórz bramę i zamknij rolety prosto z nadgarstka.
 Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników systemu SUPLA.
 
-![Ekrany Suplika na okrągłym, kolorowym zegarku](grafiki/ekrany-kolorowe.png)
+![Ekrany Suplika: u góry zegarek z kolorowym ekranem, na dole Instinct](grafiki/ekrany.png)
 
-*Grafiki są poglądowe. Na Twoim zegarku czcionki i rozmiary mogą się trochę różnić.*
+*Grafiki są poglądowe. Na Twoim zegarku czcionki, rozmiary i odcienie mogą się trochę różnić.*
 
 **Spis treści:**
 [Co potrafi](#co-potrafi) ·
@@ -124,9 +124,7 @@ Za pierwszym razem zobaczysz „Pobieram kanały”, a potem swoją listę.
 > [!WARNING]
 > Ruszaj bramą tylko wtedy, gdy ją widzisz i nikogo nie ma na jej drodze.
 
-Na Instinctach z dwukolorowym ekranem Suplik jest czarno-biały:
-
-![Ekrany Suplika na zegarku Instinct 2X](grafiki/ekrany-instinct.png)
+Na Instinctach z dwukolorowym ekranem Suplik jest czarno-biały, tak jak w dolnym rzędzie na [grafice z ekranami](grafiki/ekrany.png).
 
 ## Zmiana kanałów lub nazw
 
