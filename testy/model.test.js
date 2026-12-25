@@ -15,7 +15,10 @@ function zeStanem(wlaczona, rodzaj = M.RODZAJ_SWIATLO, poz = null) {
   return m;
 }
 
-for (const p of fs.readdirSync(zrodla)) test("składnia " + p, () => { drzewo(path.join(zrodla, p)); });
+for (const f of ["source", "wersja-wlasna", "wersja-sklep"]) {
+  const k = path.join(__dirname, "..", f);
+  for (const p of fs.readdirSync(k).filter((x) => x.endsWith(".mc"))) test(`składnia ${f}/${p}`, () => { drzewo(path.join(k, p)); });
+}
 
 test("światło: odczyt, włączenie, potwierdzenie odczytem", () => {
   assert.equal(zeStanem(true).opisPrzycisku(), "GPS: wyłącz");

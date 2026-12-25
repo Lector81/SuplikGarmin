@@ -54,10 +54,18 @@ Niesprawdzone: wygląd ekranów na zdjęciu, zużycie pamięci, zachowanie przy 
 Użytkownik chce jednej aplikacji dla wszystkich, bez budowania osobno dla każdego. Token i kanały mają być podawane po instalacji.
 - Ustawienia w telefonie działają tylko dla aplikacji zainstalowanej ze sklepu Connect IQ, nie dla pliku .prg.
 - Wersja beta w sklepie jest dostępna tylko dla konta autora.
-- Publikacja w sklepie wymaga osobnej zgody użytkownika (dotąd zasada: niczego nie publikować).
+- Użytkownik zgodził się na przygotowanie wersji do sklepu, na początek bety. Wgrywa ją sam ze swojego konta.
+- Token i numery kanałów wpisuje się w ustawieniach w telefonie. Nazwy i rodzaje zegarek pobiera po jednym kanale
+  (API v2.3.0) i zapamiętuje, bo cała lista mogłaby nie zmieścić się w pamięci.
+- Beta i wersja publiczna mają różne identyfikatory (stałe w `Buduj.java`). Nie zmieniać ich.
+- Klucz z folderu `SuplikGarmin-klucz` jest potrzebny do każdej aktualizacji.
+
+**Stan:** beta 0.3 działa na zegarku użytkownika (25 grudnia 2026), z tokenem i kanałami wpisanymi w telefonie.
+Wersje 0.1 i 0.2 miały kłopot z tokenem: ucięty przy kopiowaniu albo bez "=" na końcu. Wersja 0.3 sama uzupełnia "=".
+Limit: 10 kanałów, a pole z numerami i nazwami mieści 250 znaków.
 
 ## Następne kroki
 
-1. Próba wersji z listą na zegarku, zdjęcia ekranów.
-2. Decyzja użytkownika o sklepie, a potem wersja z tokenem w ustawieniach i wyborem kanałów na zegarku.
-   Do sprawdzenia: czy lista kanałów z SUPLA zmieści się w pamięci zegarka.
+1. Zrzuty ekranu i pełny opis do sklepu.
+2. Wersja publiczna, na początek z „(beta)” w nazwie.
+3. Kolejne modele zegarków (każdy trzeba pobrać w SDK Managerze i sprawdzić w symulatorze).

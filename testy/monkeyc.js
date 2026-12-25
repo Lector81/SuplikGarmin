@@ -3,6 +3,14 @@
 const fs = require("fs");
 // W Monkey C napisy porównuje się metodą equals.
 if (!String.prototype.equals) Object.defineProperty(String.prototype, "equals", { value(x) { return String(this) === x; } });
+const dodaj = (typ, n, f) => { if (!typ.prototype[n]) Object.defineProperty(typ.prototype, n, { value: f }); };
+dodaj(String, "dlugosc", function () { return this.length; });
+dodaj(String, "find", function (x) { const i = this.indexOf(x); return i < 0 ? null : i; });
+dodaj(String, "toCharArray", function () { return [...this].map((z) => ({ toNumber: () => z.codePointAt(0) })); });
+dodaj(String, "toNumber", function () { return parseInt(this, 10); });
+dodaj(Number, "toChar", function () { return String.fromCharCode(this); });
+dodaj(Array, "size", function () { return this.length; });
+dodaj(Array, "add", function (x) { this.push(x); });
 const wtyczka = require("@markw65/prettier-plugin-monkeyc");
 
 function drzewo(plik) {
@@ -36,13 +44,21 @@ function js(n, ctx) {
     case "ExpressionStatement": return e(n.expression) + ";";
     case "AssignmentExpression": return `${e(n.left)} ${n.operator} ${e(n.right)}`;
     case "BinaryExpression": case "LogicalExpression": {
+      if (n.operator === "as") return e(n.left);
       const op = { "==": "===", "!=": "!==" }[n.operator] || n.operator;
-      return `(${e(n.left)} ${op} ${e(n.right)})`;
+      return n.operator === "/" ? `Math.trunc(${e(n.left)} / ${e(n.right)})` : `(${e(n.left)} ${op} ${e(n.right)})`;
     }
     case "UnaryExpression": return `${n.operator}${e(n.argument)}`;
     case "ConditionalExpression": return `(${e(n.test)} ? ${e(n.consequent)} : ${e(n.alternate)})`;
     case "ParenthesizedExpression": return `(${e(n.expression)})`;
-    case "MemberExpression": return `${e(n.object)}.${nazwa(n.property)}`;
+    case "MemberExpression":
+      if (n.computed) return `${e(n.object)}[${e(n.property)}]`;
+      return `${e(n.object)}.${nazwa(n.property) === "length" ? "dlugosc" : nazwa(n.property)}`;
+    case "ArrayExpression": return `[${n.elements.map(e).join(", ")}]`;
+    case "WhileStatement": return `while (${e(n.test)}) ${e(n.body)}`;
+    case "ForStatement": return `for (${e(n.init).replace(/;$/, "")}; ${e(n.test)}; ${e(n.update)}) ${e(n.body)}`;
+    case "UpdateExpression": return `${e(n.argument)}${n.operator}`;
+    case "BreakStatement": return "break;";
     case "CallExpression": return `${e(n.callee)}(${n.arguments.map(e).join(",")})`;
     case "Identifier": return ctx.czlonkowie.has(n.name) ? `this.${n.name}` : n.name;
     case "Literal": return n.value === null ? "null" : typeof n.value === "string" ? n.raw : String(n.value);
@@ -51,9 +67,9 @@ function js(n, ctx) {
 }
 const nazwa = (x) => x.name || x.left?.name || x.id?.name || nazwa(x.argument || x.left);
 
-function wczytajModel(plik) {
-  const kod = js(drzewo(plik), { czlonkowie: new Set() });
+function wczytajModel(...pliki) {
+  const kod = pliki.map((p) => js(drzewo(p), { czlonkowie: new Set() })).join("\n");
   const stale = [...kod.matchAll(/^const (\w+)/gm)].map((x) => x[1]);
-  return new Function(kod + `\nreturn { Model, ${stale.join(", ")} };`)();
+  return new Function(kod + `\nreturn { Model, Parser: typeof Parser === "undefined" ? null : Parser, ${stale.join(", ")} };`)();
 }
 module.exports = { drzewo, wczytajModel };

@@ -1,0 +1,37 @@
+JAK DODAĆ SUPLIKA DO SKLEPU GARMIN
+
+CZĘŚĆ 1. BETA (widzisz ją tylko Ty)
+
+1. Uruchom Zbuduj-do-sklepu.bat i wybierz 1. Powstanie plik wynik\Suplik-beta.iq. Program nie pyta o token i nie ma go w pliku.
+2. Skopiuj w bezpieczne miejsce folder SuplikGarmin-klucz ze swojego folderu domowego (C:\Users\TwojaNazwa). Bez tego klucza nie wgrasz później aktualizacji. Nikomu go nie dawaj i nie wgrywaj na GitHub.
+3. Wejdź na https://apps.garmin.com/en-US/developer/upload i zaloguj się kontem Garmin, z którego korzysta Twój zegarek.
+4. Wskaż plik Suplik-beta.iq, wpisz wersję 1.0.0 i zaznacz, że to aplikacja beta (Beta App). Nie pomijaj tego zaznaczenia.
+5. Uzupełnij formularz:
+   - nazwa i opis: z pliku opis-do-sklepu.txt
+   - ikona aplikacji: ikona-500.png
+   - duża grafika (Hero Image), jeśli chcesz: baner-1440x720.png
+   - ikony do sklepu na zegarku, jeśli formularz o nie pyta: ikona-zegarek-kolor-128.png i ikona-zegarek-64kolory-128.png
+   - zrzuty ekranu: przycięte, ostre zdjęcia zegarka z listą i z ekranem lampy
+   - płatności: aplikacja jest darmowa i nie prosi o pieniądze
+   - e-mail kontaktowy: będzie widoczny publicznie, więc lepiej podaj osobny adres
+6. Wyślij formularz.
+7. Wejdź na https://apps.garmin.com/developer/dashboard, otwórz Suplik beta i wyślij sobie link do tej strony na telefon.
+8. Otwórz link w telefonie z aplikacją Connect IQ, zalogowaną na to samo konto, i zainstaluj.
+9. W aplikacji Connect IQ otwórz ustawienia Suplik beta. Wklej token i wpisz numery kanałów, np. 12, 34, 56.
+10. Uruchom Suplik beta na zegarku.
+
+Na zegarku będą dwie aplikacje: dotychczasowy Suplik i Suplik beta. Nie przeszkadzają sobie.
+
+
+CZĘŚĆ 2. WERSJA DLA WSZYSTKICH (dopiero gdy beta działa)
+
+1. Uruchom Zbuduj-do-sklepu.bat i wybierz 2. Powstanie wynik\Suplik.iq.
+2. Wgraj ten plik jako nową aplikację, bez zaznaczania bety. Reszta tak samo jak wyżej.
+3. Garmin sprawdza aplikację. Do tego czasu nie widać jej w sklepie.
+4. Jeśli formularz pokaże ograniczenie krajów Unii Europejskiej albo weryfikację, zacznij ją na https://apps.garmin.com/dsa
+
+
+AKTUALIZACJE
+
+Zbuduj plik jeszcze raz i wgraj go przy istniejącej aplikacji w panelu, z wyższym numerem wersji, np. 1.0.1.
+Uwaga: nowy plik może być dostępny od razu po wgraniu, zanim poprawisz opis.

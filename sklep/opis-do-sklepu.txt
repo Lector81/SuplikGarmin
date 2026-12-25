@@ -1,0 +1,70 @@
+NAZWA
+Suplik
+
+(dla bety: Suplik beta)
+
+
+OPIS PO POLSKU
+
+Suplik steruje domem z systemem SUPLA prosto z zegarka. Aplikacja jest nieoficjalna, hobbystyczna i darmowa.
+
+Co potrafi:
+- światła i włączniki: włącz, wyłącz, podgląd stanu
+- bramy i furtki: zawsze z osobnym pytaniem, żeby nic nie otworzyło się przypadkiem
+- rolety: otwórz, stop, zamknij, podgląd położenia
+- do 10 kanałów w wybranej kolejności
+
+Czego potrzebujesz:
+- konta w SUPLA Cloud i urządzeń dodanych do tego konta
+- telefonu połączonego z zegarkiem i z internetem
+
+Jak zacząć:
+1. W SUPLA Cloud utwórz osobisty token dostępu (Moje konto, Integracje, Osobiste tokeny dostępu) z prawami channels_r i channels_ea.
+2. Zapisz numery kanałów, które chcesz mieć na zegarku. Numer widać w adresie strony kanału.
+3. W telefonie otwórz ustawienia aplikacji Suplik. Wklej token i wpisz numery po przecinku, na przykład: 12, 34, 56. Możesz dodać własne nazwy: 12 Brama, 34 Lampa.
+4. Uruchom aplikację na zegarku.
+
+Po zmianie ustawień zamknij aplikację na zegarku i otwórz ją ponownie.
+
+Przyciski: UP i DOWN przewijają listę, GPS zatwierdza, BACK wraca.
+
+Prywatność:
+Token i numery kanałów wpisujesz w ustawieniach aplikacji w telefonie, więc przechodzą one przez aplikację Garmin. Zegarek łączy się tylko z Twoim serwerem SUPLA. Autor aplikacji nie dostaje żadnych danych i nie ma własnego serwera. Token działa na wszystkie kanały konta. Po zgubieniu zegarka usuń token w SUPLA Cloud.
+
+Suplik nie jest produktem SUPLA ani Garmin i nie jest z nimi powiązany.
+
+
+OPIS PO ANGIELSKU
+
+Suplik controls your SUPLA smart home from your watch. It is an unofficial, free hobby project. The app interface is in Polish.
+
+Features:
+- lights and switches: on, off, current state
+- gates and door locks: always with a separate confirmation
+- roller shutters: open, stop, close, current position
+- up to 10 channels in the order you choose
+
+You need a SUPLA Cloud account with your devices added, and a phone connected to the watch and to the internet.
+
+Getting started:
+1. In SUPLA Cloud create a personal access token with the scopes channels_r and channels_ea.
+2. Note the numbers of the channels you want. The number is in the address of the channel page.
+3. Open the Suplik settings on your phone. Paste the token and enter the channel numbers separated by commas, for example: 12, 34, 56.
+4. Start the app on the watch.
+
+After changing the settings, close the app on the watch and open it again.
+
+Privacy:
+You enter the token and channel numbers in the app settings on your phone, so they pass through the Garmin app. The watch connects only to your SUPLA server. The author receives no data and runs no server. The token works for all channels of the account. If you lose the watch, delete the token in SUPLA Cloud.
+
+Suplik is not a product of SUPLA or Garmin and is not affiliated with them.
+
+
+CO NOWEGO (pole What's New)
+
+Pierwsza wersja: światła, bramy, furtki i rolety.
+
+
+NOTATKA DLA GARMINA (jeśli formularz ma takie pole)
+
+The app needs a SUPLA Cloud account and SUPLA hardware. Without a token it shows a message asking the user to enter the token in the phone settings.
