@@ -13,7 +13,7 @@ W innym razie pytanie brzmi „Ruszyć?”, bo bez działającego czujnika nie w
 
 1. Zainstaluj [Temurin JDK 21](https://adoptium.net) i [Garmin SDK Manager](https://developer.garmin.com/connect-iq/sdk/).
    W SDK Managerze zaloguj się swoim kontem Garmin, pobierz najnowsze SDK, a w zakładce *Devices* model Instinct 2X Solar.
-2. W SUPLA Cloud utwórz osobisty token dostępu (*Moje konto → Integracje → Osobiste tokeny dostępu*)
+2. W SUPLA Cloud utwórz osobisty token dostępu (*Moje konto → Bezpieczeństwo → Osobiste tokeny dostępu*)
    tylko z prawami `channels_r` (odczyt kanałów) i `channels_ea` (wykonywanie akcji na kanałach).
 3. Uruchom `Zbuduj.bat`. Zapyta o token, pokaże listę Twoich kanałów z SUPLA (tylko odczyt), a Ty wybierzesz
    najwyżej 10 i ich kolejność. Potem zbuduje `wynik/Suplik.prg`.
