@@ -1,0 +1,11 @@
+# Tajne i zbudowane pliki. Gotowy .prg zawiera token!
+lokalne/
+wynik/
+bin/
+gen/
+*.prg
+*.iq
+*.der
+*.pem
+*.SET
+node_modules/

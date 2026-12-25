@@ -1,0 +1,5 @@
+project.manifest = manifest.xml
+
+# Katalog "lokalne" tworzy narzędzie Buduj.java w katalogu tymczasowym.
+# W projekcie go nie ma, bo zawiera token.
+base.resourcePath = $(base.resourcePath);lokalne
