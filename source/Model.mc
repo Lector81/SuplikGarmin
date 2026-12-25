@@ -1,6 +1,6 @@
 import Toybox.Lang;
 
-// Cała logika bez ekranu i sieci. Ten plik jest sprawdzany w testy/model.test.js,
+// Cała logika jednego kanału bez ekranu i sieci. Ten plik jest sprawdzany w testy/model.test.js,
 // dlatego używa tylko prostych konstrukcji języka.
 
 enum {
@@ -10,25 +10,49 @@ enum {
     FAZA_CZEKANIE = 3
 }
 
+// Te same numery wpisuje narzedzia/Buduj.java.
+enum {
+    RODZAJ_SWIATLO = 0,
+    RODZAJ_BRAMA = 1,
+    RODZAJ_FURTKA = 2,
+    RODZAJ_ROLETA = 3
+}
+
 enum {
     ROB_NIC = 0,
     ROB_ODCZYT = 1,
     ROB_WLACZ = 2,
     ROB_WYLACZ = 3,
-    ROB_CZEKAJ = 4
+    ROB_CZEKAJ = 4,
+    ROB_PYTAJ = 5,
+    ROB_WYBIERZ = 6,
+    ROB_IMPULS_BRAMY = 7,
+    ROB_OTWORZ_FURTKE = 8,
+    ROB_ODSLON = 9,
+    ROB_STOP = 10,
+    ROB_ZASLON = 11
 }
 
 // Każda metoda zwraca, co ma teraz zrobić reszta aplikacji (ROB_...).
-// ROB_WLACZ i ROB_WYLACZ zwraca WYŁĄCZNIE nacisnietoStart(). Odpowiedź serwera,
-// błąd ani upływ czasu nigdy nie powodują wysłania rozkazu.
+// Rozkazy zwracają WYŁĄCZNIE metody wywołane przyciskiem:
+//   nacisnietoStart() - światło, potwierdzono() - brama i furtka, wybranoRolete() - roleta.
+// Odpowiedź serwera, błąd ani upływ czasu nigdy nie powodują wysłania rozkazu.
 class Model {
+    var rodzaj as Number = 0;
     var faza as Number = 0;
+    // Światło: czy włączone. Brama i furtka: czy zamknięta (null, gdy nie ma czujnika).
     var stan as Boolean or Null = null;
+    // Roleta: ile procent zamknięcia.
+    var pozycja as Number or Null = null;
+    var odczytany as Boolean = false;
     var komunikat as String = "";
     private var _cel as Boolean or Null = null;
     private var _odczyty as Number = 0;
+    private var _pytaj as Boolean = false;
+    private var _wynik as String = "";
 
-    function initialize() {
+    function initialize(ktoryRodzaj as Number) {
+        rodzaj = ktoryRodzaj;
     }
 
     function odswiez() as Number {
@@ -36,23 +60,85 @@ class Model {
             return ROB_NIC;
         }
         _cel = null;
+        _pytaj = false;
+        _wynik = "";
         faza = FAZA_ODCZYT;
         return ROB_ODCZYT;
     }
 
-    function nacisnietoStart() as Number {
+    // swiezy: czy ostatni udany odczyt był przed chwilą.
+    function nacisnietoStart(swiezy as Boolean) as Number {
+        if (rodzaj == RODZAJ_ROLETA) {
+            // STOP musi być dostępny także wtedy, gdy trwa odczyt położenia.
+            return faza == FAZA_ROZKAZ ? ROB_NIC : ROB_WYBIERZ;
+        }
         if (faza != FAZA_WOLNA) {
             return ROB_NIC;
+        }
+        if (rodzaj == RODZAJ_BRAMA || rodzaj == RODZAJ_FURTKA) {
+            // Pytanie zawsze opiera się na świeżym stanie.
+            if (odczytany && swiezy) {
+                return ROB_PYTAJ;
+            }
+            odswiez();
+            _pytaj = true;
+            return ROB_ODCZYT;
         }
         // Gdy nie wiadomo, co się dzieje z lampą, przycisk tylko odczytuje stan.
         if (stan == null) {
             return odswiez();
         }
         _cel = !stan;
+        rozkaz();
+        return _cel ? ROB_WLACZ : ROB_WYLACZ;
+    }
+
+    // Użytkownik wybrał "Tak" na osobnym ekranie z pytaniem.
+    function potwierdzono(swiezy as Boolean) as Number {
+        if (rodzaj != RODZAJ_BRAMA && rodzaj != RODZAJ_FURTKA) {
+            return ROB_NIC;
+        }
+        if (faza != FAZA_WOLNA || !odczytany) {
+            return ROB_NIC;
+        }
+        if (!swiezy) {
+            komunikat = "Za późno, ponów";
+            return ROB_NIC;
+        }
+        rozkaz();
+        return rodzaj == RODZAJ_BRAMA ? ROB_IMPULS_BRAMY : ROB_OTWORZ_FURTKE;
+    }
+
+    // 0 = otwórz, 1 = stop, 2 = zamknij (kolejność z ekranu wyboru).
+    function wybranoRolete(ktore as Number) as Number {
+        if (rodzaj != RODZAJ_ROLETA || faza == FAZA_ROZKAZ) {
+            return ROB_NIC;
+        }
+        if (ktore < 0 || ktore > 2) {
+            return ROB_NIC;
+        }
+        rozkaz();
+        if (ktore == 0) {
+            return ROB_ODSLON;
+        }
+        return ktore == 1 ? ROB_STOP : ROB_ZASLON;
+    }
+
+    private function rozkaz() as Void {
         _odczyty = 0;
+        _pytaj = false;
+        _wynik = "";
         komunikat = "";
         faza = FAZA_ROZKAZ;
-        return _cel ? ROB_WLACZ : ROB_WYLACZ;
+    }
+
+    private function zapomnij() as Void {
+        stan = null;
+        pozycja = null;
+        odczytany = false;
+        _cel = null;
+        _pytaj = false;
+        _wynik = "";
     }
 
     function poRozkazie(kod as Number) as Number {
@@ -61,14 +147,16 @@ class Model {
         }
         if ((kod >= 300 && kod < 500) || kod == -104) {
             // Pewna odmowa: rozkaz nie został wykonany.
-            _cel = null;
-            stan = null;
+            zapomnij();
             komunikat = opisBledu(kod);
             faza = FAZA_WOLNA;
             return ROB_NIC;
         }
         // Przyjęty albo nie wiadomo (zgubiona odpowiedź, awaria serwera): sprawdzamy stan,
         // ale nie wysyłamy rozkazu drugi raz.
+        if (rodzaj != RODZAJ_SWIATLO) {
+            _wynik = (kod >= 200 && kod < 300) ? "Wysłano" : "Nie wiem, czy doszło";
+        }
         faza = FAZA_CZEKANIE;
         return ROB_CZEKAJ;
     }
@@ -81,31 +169,47 @@ class Model {
         return ROB_ODCZYT;
     }
 
-    function poOdczycie(kod as Number, polaczony as Boolean, wlaczony as Boolean or Null) as Number {
+    // wlaczony: światło - czy włączone, brama i furtka - czy zamknięta (null = brak czujnika).
+    // polozenie: roleta - procent zamknięcia (null = nieznane).
+    function poOdczycie(kod as Number, polaczony as Boolean, wlaczony as Boolean or Null, polozenie as Number or Null) as Number {
         if (faza != FAZA_ODCZYT) {
             return ROB_NIC;
         }
         faza = FAZA_WOLNA;
         if (kod != 200) {
-            stan = null;
-            _cel = null;
+            zapomnij();
             komunikat = opisBledu(kod);
             return ROB_NIC;
         }
         if (!polaczony) {
-            stan = null;
-            _cel = null;
-            komunikat = "Lampa offline";
+            zapomnij();
+            komunikat = "Offline";
             return ROB_NIC;
         }
-        if (wlaczony == null) {
-            stan = null;
-            _cel = null;
+        if (rodzaj == RODZAJ_SWIATLO && wlaczony == null) {
+            zapomnij();
             komunikat = "Nieznany stan";
             return ROB_NIC;
         }
+        var poprzednia = pozycja;
         stan = wlaczony;
-        komunikat = "";
+        pozycja = polozenie;
+        odczytany = true;
+        komunikat = _wynik;
+        if (_pytaj) {
+            _pytaj = false;
+            return ROB_PYTAJ;
+        }
+        if (rodzaj == RODZAJ_ROLETA && !_wynik.equals("")) {
+            // Śledzimy ruch rolety, aż stanie (najwyżej 10 odczytów).
+            _odczyty = _odczyty + 1;
+            if (_odczyty < 3 || (_odczyty < 10 && pozycja != poprzednia)) {
+                faza = FAZA_CZEKANIE;
+                return ROB_CZEKAJ;
+            }
+            _wynik = "";
+            komunikat = "";
+        }
         if (_cel != null && stan != _cel) {
             _odczyty = _odczyty + 1;
             if (_odczyty < 3) {
@@ -141,25 +245,52 @@ class Model {
     }
 
     function opisStanu() as String {
-        if (faza == FAZA_ROZKAZ || faza == FAZA_CZEKANIE) {
+        if (faza == FAZA_ROZKAZ || (faza == FAZA_CZEKANIE && rodzaj == RODZAJ_SWIATLO)) {
             return "Wysyłam...";
         }
-        if (faza == FAZA_ODCZYT && stan == null) {
-            return "Sprawdzam...";
+        if (!odczytany) {
+            return faza == FAZA_WOLNA ? "?" : "Sprawdzam...";
+        }
+        if (rodzaj == RODZAJ_SWIATLO) {
+            return stan ? "Włączone" : "Wyłączone";
+        }
+        if (rodzaj == RODZAJ_ROLETA) {
+            if (pozycja == null) {
+                return "Gotowa";
+            }
+            if (pozycja == 0) {
+                return "Otwarta";
+            }
+            return pozycja == 100 ? "Zamknięta" : "Zamkn. " + pozycja + "%";
         }
         if (stan == null) {
-            return "?";
+            return "Gotowa";
         }
-        return stan ? "Włączona" : "Wyłączona";
+        return stan ? "Zamknięta" : "Otwarta";
     }
 
     function opisPrzycisku() as String {
+        if (rodzaj == RODZAJ_ROLETA) {
+            return faza == FAZA_ROZKAZ ? "" : "GPS: steruj";
+        }
         if (faza != FAZA_WOLNA) {
             return "";
         }
-        if (stan == null) {
+        if (!odczytany) {
             return "GPS: sprawdź";
         }
-        return stan ? "GPS: wyłącz" : "GPS: włącz";
+        if (rodzaj == RODZAJ_SWIATLO) {
+            return stan ? "GPS: wyłącz" : "GPS: włącz";
+        }
+        return opisPytania().equals("Otworzyć?") ? "GPS: otwórz" : "GPS: rusz";
+    }
+
+    // Impuls bramy działa jak pilot: raz otwiera, raz zamyka. "Otworzyć?" pokazujemy,
+    // gdy czujnik mówi, że jest zamknięta. Furtkę można tylko otworzyć.
+    function opisPytania() as String {
+        if (rodzaj == RODZAJ_BRAMA && (stan == null || !stan)) {
+            return "Ruszyć?";
+        }
+        return "Otworzyć?";
     }
 }

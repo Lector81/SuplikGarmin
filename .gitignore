@@ -9,3 +9,4 @@ gen/
 *.pem
 *.SET
 node_modules/
+source/Kanaly.mc

@@ -6,22 +6,30 @@ import java.nio.file.*;
 import java.security.*;
 import java.time.Duration;
 import java.util.*;
-import java.util.regex.*;
 import java.util.stream.*;
 
 /**
  * Buduje Suplik.prg na komputerze użytkownika.
- *   java narzedzia/Buduj.java            pyta o token i numer kanału
+ *   java narzedzia/Buduj.java            pyta o token i pokazuje listę kanałów
  *   java narzedzia/Buduj.java --proba    sama kompilacja ze zmyślonymi danymi
  *   --sdk KATALOG                        gdy SDK nie zostanie znalezione samo
- * Token trafia tylko do katalogu tymczasowego (usuwanego) i do gotowego .prg.
+ * Token i kanały trafiają tylko do katalogu tymczasowego (usuwanego) i do gotowego .prg.
  */
 public class Buduj {
     static final String ZEGAREK = "instinct2x";
-    static final Set<Integer> DOZWOLONE = Set.of(130, 140, 300); // włącznik, światło, automat schodowy
+    static final int NAJWIECEJ = 10;
+    // Rodzaje mają te same numery co RODZAJ_... w source/Model.mc.
+    static final String[] RODZAJE = {"światło / włącznik", "brama", "furtka / zamek", "roleta"};
+    // Numery funkcji SUPLA. Bramy rolowanej (950) celowo nie ma: byłaby sterowana bez pytania.
+    static final Map<Integer, Integer> FUNKCJE = Map.ofEntries(
+        Map.entry(130, 0), Map.entry(140, 0), Map.entry(300, 0),
+        Map.entry(20, 1), Map.entry(30, 1),
+        Map.entry(10, 2), Map.entry(90, 2),
+        Map.entry(110, 3), Map.entry(115, 3), Map.entry(900, 3), Map.entry(930, 3), Map.entry(940, 3));
 
     static class Blad extends RuntimeException { Blad(String m) { super(m); } }
-    record Dane(String serwer, String token, String kanal, String nazwa) {}
+    record Kanal(int numer, int rodzaj, String nazwa) {}
+    record Dane(String serwer, String token, List<Kanal> kanaly) {}
 
     public static void main(String[] a) {
         try {
@@ -29,7 +37,8 @@ public class Buduj {
             int i = arg.indexOf("--sdk");
             Path sdk = znajdzSdk(i >= 0 && i + 1 < a.length ? a[i + 1] : null);
             Dane dane = arg.contains("--proba")
-                ? new Dane("https://example.invalid", "PROBA.PROBA", "1", "Próba")
+                ? new Dane("https://example.invalid", "PROBA.PROBA", List.of(
+                    new Kanal(1, 0, "Światło"), new Kanal(2, 1, "Brama"), new Kanal(3, 2, "Furtka"), new Kanal(4, 3, "Roleta")))
                 : zapytaj();
             Path prg = zbuduj(Path.of("").toAbsolutePath(), sdk, dane);
             System.out.println("\nGotowe: " + prg);
@@ -47,15 +56,50 @@ public class Buduj {
     static Dane zapytaj() throws Exception {
         Console k = System.console();
         if (k == null) throw new Blad("uruchom program w zwykłym oknie, żeby bezpiecznie wpisać token.");
-        String kanal = k.readLine("Numer kanału lampy w SUPLA: ").trim();
-        if (!kanal.matches("[0-9]{1,10}")) throw new Blad("numer kanału to same cyfry.");
         String token = new String(k.readPassword("Token (nie będzie widoczny, wklej i naciśnij Enter): ")).trim();
         String serwer = serwerZTokenu(token);
         String odp = k.readLine("Twój serwer to " + serwer + ". Zgadza się? [T/N] ").trim();
         if (!odp.equalsIgnoreCase("t")) throw new Blad("przerwano, token nie został nigdzie wysłany.");
-        String nazwa = sprawdzKanal(serwer, token, kanal);
-        System.out.println("Znaleziono: " + nazwa);
-        return new Dane(serwer, token, kanal, nazwa);
+        List<Kanal> wszystkie = pobierzKanaly(serwer, token);
+        System.out.println("\nTwoje kanały, które obsługuje zegarek:\n");
+        for (int i = 0; i < wszystkie.size(); i++)
+            System.out.printf("  %2d. %s (%s)%n", i + 1, wszystkie.get(i).nazwa(), RODZAJE[wszystkie.get(i).rodzaj()]);
+        System.out.println("\nWpisz numery z listy w kolejności, w jakiej mają być na zegarku, np. 3,1,5 (najwyżej " + NAJWIECEJ + ").");
+        List<Kanal> wybrane = null;
+        while (wybrane == null) {
+            try {
+                wybrane = wybierz(linia(k, "Kanały: "), wszystkie);
+            } catch (Blad e) {
+                System.out.println("  " + e.getMessage());
+            }
+        }
+        System.out.println("\nNazwy na zegarku. Sam Enter zostawia nazwę z SUPLA.");
+        List<Kanal> gotowe = new ArrayList<>();
+        for (Kanal w : wybrane) {
+            String n = linia(k, "  " + w.nazwa() + ": ");
+            // Okno Windows potrafi zgubić polskie litery przy wpisywaniu.
+            while (n.matches("(?s).*[\\p{Cntrl}\uFFFD].*")) n = linia(k, "  Okno nie przyjęło polskich liter. Wpisz nazwę bez nich: ");
+            gotowe.add(n.isEmpty() ? w : new Kanal(w.numer(), w.rodzaj(), n));
+        }
+        return new Dane(serwer, token, gotowe);
+    }
+
+    static String linia(Console k, String pytanie) {
+        String s = k.readLine("%s", pytanie);
+        if (s == null) throw new Blad("przerwano.");
+        return s.strip();
+    }
+
+    static List<Kanal> wybierz(String tekst, List<Kanal> z) {
+        if (!tekst.matches("[0-9]{1,4}([ ,;]+[0-9]{1,4})*")) throw new Blad("Wpisz same numery z listy, oddzielone przecinkami.");
+        LinkedHashSet<Integer> nr = new LinkedHashSet<>();
+        for (String t : tekst.split("[ ,;]+")) {
+            int n = Integer.parseInt(t);
+            if (n < 1 || n > z.size()) throw new Blad("Nie ma na liście numeru " + n + ".");
+            if (!nr.add(n)) throw new Blad("Numer " + n + " jest wpisany dwa razy.");
+        }
+        if (nr.size() > NAJWIECEJ) throw new Blad("Najwyżej " + NAJWIECEJ + " kanałów.");
+        return nr.stream().map(n -> z.get(n - 1)).toList();
     }
 
     /** Druga część tokenu SUPLA (po kropce) to adres serwera zapisany w base64. */
@@ -72,10 +116,10 @@ public class Buduj {
         return adres;
     }
 
-    /** Tylko odczyt: sprawdza token i to, że kanał jest lampą, a nie np. bramą. Zwraca nazwę. */
-    static String sprawdzKanal(String serwer, String token, String kanal) throws Exception {
+    /** Tylko odczyt: sprawdza token i pobiera kanały, które obsługuje zegarek. */
+    static List<Kanal> pobierzKanaly(String serwer, String token) throws Exception {
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
-        HttpRequest z = HttpRequest.newBuilder(URI.create(serwer + "/api/v3/channels/" + kanal))
+        HttpRequest z = HttpRequest.newBuilder(URI.create(serwer + "/api/v3/channels"))
             .timeout(Duration.ofSeconds(20)).header("Authorization", "Bearer " + token)
             .header("Accept", "application/json").GET().build();
         HttpResponse<String> o;
@@ -87,27 +131,78 @@ public class Buduj {
         switch (o.statusCode()) {
             case 200: break;
             case 401: throw new Blad("SUPLA nie przyjęła tokenu.");
-            case 403: throw new Blad("token nie ma prawa odczytu kanałów albo kanał nie jest Twój.");
-            case 404: throw new Blad("nie ma kanału o numerze " + kanal + ".");
+            case 403: throw new Blad("token nie ma prawa odczytu kanałów (channels_r).");
             default: throw new Blad("SUPLA odpowiedziała kodem " + o.statusCode() + ".");
         }
-        return nazwaLampy(o.body(), kanal);
+        return kanalyZJson(o.body());
     }
 
-    static String nazwaLampy(String json, String kanal) {
-        Matcher f = Pattern.compile("\"functionId\"\\s*:\\s*(\\d+)").matcher(json);
-        if (!f.find() || !DOZWOLONE.contains(Integer.parseInt(f.group(1))))
-            throw new Blad("kanał " + kanal + " nie jest lampą ani włącznikiem. Pierwsza próba obsługuje tylko je.");
-        Matcher n = Pattern.compile("\"caption\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
-        String nazwa = n.find() ? odkoduj(n.group(1)).trim() : "";
-        return nazwa.isEmpty() ? "Kanał " + kanal : nazwa;
+    static List<Kanal> kanalyZJson(String json) {
+        Object w;
+        try {
+            w = new Json(json).calosc();
+        } catch (RuntimeException e) {
+            throw new Blad("SUPLA przysłała niezrozumiałą odpowiedź.");
+        }
+        List<Kanal> l = new ArrayList<>();
+        if (w instanceof List<?> lista) for (Object x : lista) {
+            if (!(x instanceof Map<?, ?> m) || !(m.get("id") instanceof Double id) || !(m.get("functionId") instanceof Double f)) continue;
+            Integer rodzaj = FUNKCJE.get(f.intValue());
+            if (rodzaj == null) continue;
+            String nazwa = m.get("caption") instanceof String c ? c.replaceAll("\\p{Cntrl}", " ").strip() : "";
+            l.add(new Kanal(id.intValue(), rodzaj, nazwa.isEmpty() ? "Kanał " + id.intValue() : nazwa));
+        }
+        if (l.isEmpty()) throw new Blad("nie ma kanałów, które obsługuje zegarek (światła, bramy, furtki, rolety).");
+        l.sort(Comparator.comparingInt(Kanal::rodzaj).thenComparing(Kanal::nazwa).thenComparingInt(Kanal::numer));
+        return l;
     }
 
-    static String odkoduj(String s) {
-        Matcher m = Pattern.compile("\\\\(u([0-9a-fA-F]{4})|.)").matcher(s);
-        return m.replaceAll(r -> Matcher.quoteReplacement(r.group(2) != null
-            ? String.valueOf((char) Integer.parseInt(r.group(2), 16))
-            : "nrtbf".contains(r.group(1)) ? " " : r.group(1)));
+    /** Mały czytnik JSON, żeby nie dokładać bibliotek. Liczby jako Double. */
+    static class Json {
+        final String s; int i;
+        Json(String s) { this.s = s; }
+        Object calosc() { Object w = wartosc(); if (znak() != 0) throw zle(); return w; }
+        RuntimeException zle() { return new IllegalArgumentException("JSON, znak " + i); }
+        char znak() { while (i < s.length() && Character.isWhitespace(s.charAt(i))) i++; return i < s.length() ? s.charAt(i) : 0; }
+        void zjedz(char c) { if (znak() != c) throw zle(); i++; }
+        Object wartosc() {
+            char c = znak();
+            if (c == '{') {
+                Map<String, Object> m = new HashMap<>(); i++;
+                if (znak() == '}') { i++; return m; }
+                while (true) {
+                    znak(); String k = tekst(); zjedz(':'); m.put(k, wartosc());
+                    if (znak() == ',') { i++; continue; }
+                    zjedz('}'); return m;
+                }
+            }
+            if (c == '[') {
+                List<Object> l = new ArrayList<>(); i++;
+                if (znak() == ']') { i++; return l; }
+                while (true) {
+                    l.add(wartosc());
+                    if (znak() == ',') { i++; continue; }
+                    zjedz(']'); return l;
+                }
+            }
+            if (c == '"') return tekst();
+            int p = i;
+            while (i < s.length() && "+-.0123456789abcdefghijklmnopqrstuvwxyzE".indexOf(s.charAt(i)) >= 0) i++;
+            String t = s.substring(p, i);
+            return switch (t) { case "true" -> true; case "false" -> false; case "null" -> null; default -> Double.valueOf(t); };
+        }
+        String tekst() {
+            if (s.charAt(i++) != '"') throw zle();
+            StringBuilder b = new StringBuilder();
+            while (true) {
+                char c = s.charAt(i++);
+                if (c == '"') return b.toString();
+                if (c != '\\') { b.append(c); continue; }
+                c = s.charAt(i++);
+                if (c == 'u') { b.append((char) Integer.parseInt(s.substring(i, i + 4), 16)); i += 4; }
+                else b.append("nrtbf".indexOf(c) >= 0 ? ' ' : c);
+            }
+        }
     }
 
     static Path katalogGarmin() {
@@ -150,6 +245,17 @@ public class Buduj {
             .replace("\"", "&quot;").replace("\\", "/");
     }
 
+    static String kodKanalow(List<Kanal> l) {
+        return "import Toybox.Lang;\n\nmodule Kanaly {\n    function lista() as Array {\n        return [\n"
+            + l.stream().map(k -> "            [" + k.numer() + ", " + k.rodzaj() + ", \"" + napisMc(k.nazwa()) + "\"]")
+                .collect(Collectors.joining(",\n"))
+            + "\n        ];\n    }\n}\n";
+    }
+
+    static String napisMc(String s) {
+        return s.replaceAll("\\p{Cntrl}", " ").replace("\\", "/").replace("\"", "'");
+    }
+
     static Path zbuduj(Path projekt, Path sdk, Dane d) throws Exception {
         Path klucz = klucz();
         Path tmp = Files.createTempDirectory("suplik");
@@ -159,8 +265,8 @@ public class Buduj {
             Files.writeString(lok.resolve("polaczenie.xml"), "<strings>\n"
                 + "  <string id=\"Serwer\">" + xml(d.serwer()) + "</string>\n"
                 + "  <string id=\"Token\">" + xml(d.token()) + "</string>\n"
-                + "  <string id=\"Kanal\">" + xml(d.kanal()) + "</string>\n"
-                + "  <string id=\"Nazwa\">" + xml(d.nazwa()) + "</string>\n</strings>\n");
+                + "</strings>\n");
+            Files.writeString(tmp.resolve("source/Kanaly.mc"), kodKanalow(d.kanaly()));
             Path wyj = tmp.resolve("bin/Suplik.prg");
             Files.createDirectories(wyj.getParent());
             String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();

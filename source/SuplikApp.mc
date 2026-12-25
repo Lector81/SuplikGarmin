@@ -3,22 +3,19 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 class SuplikApp extends Application.AppBase {
-    private var _sterownik as Sterownik or Null = null;
-
     function initialize() {
         AppBase.initialize();
     }
 
-    function onStop(state as Dictionary?) as Void {
-        var s = _sterownik;
-        if (s != null) {
-            s.zatrzymaj();
-        }
-    }
-
     function getInitialView() {
-        var s = new Sterownik();
-        _sterownik = s;
-        return [new KanalView(s), new KanalDelegate(s)];
+        // Listę kanałów (moduł Kanaly) tworzy Buduj.java w katalogu tymczasowym.
+        // Każdy kanał to [numer w SUPLA, rodzaj, nazwa].
+        var kanaly = Kanaly.lista();
+        var nazwy = [] as Array<String>;
+        for (var i = 0; i < kanaly.size(); i++) {
+            nazwy.add((kanaly[i] as Array)[2] as String);
+        }
+        var lista = new ListaView("Suplik", "", nazwy);
+        return [lista, new KanalyDelegate(lista, kanaly)];
     }
 }

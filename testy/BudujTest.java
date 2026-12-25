@@ -18,32 +18,40 @@ public class BudujTest {
         blad(() -> Buduj.serwerZTokenu(tok("http://svr3.supla.org")), "https");
         blad(() -> Buduj.serwerZTokenu("cokolwiek"), "token");
 
-        String lampa = "{\"id\":5,\"caption\":\"Sypialnia \\u0142\\\"1\\\"\",\"function\":{\"id\":140},\"functionId\":140}";
+        String json = "[{\"id\":5,\"caption\":\"Sypialnia \\u0142\\\"1\\\"\",\"function\":{\"id\":140,\"caption\":\"x\"},\"config\":{\"functionId\":20,\"a\":[1,-2.5e3,null,{}]},\"functionId\":140},"
+            + "{\"id\":6,\"caption\":null,\"functionId\":20},{\"id\":7,\"caption\":\"Termometr\",\"functionId\":40},"
+            + "{\"id\":8,\"caption\":\"Brama rolowana\",\"functionId\":950},{\"id\":9,\"caption\":\"Roleta\",\"functionId\":110}]";
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        s.createContext("/api/v3/channels/", x -> {
-            String id = x.getRequestURI().getPath().replaceAll(".*/", "");
+        s.createContext("/api/v3/channels", x -> {
             boolean ok = "Bearer tajny".equals(x.getRequestHeaders().getFirst("Authorization")) && x.getRequestMethod().equals("GET");
-            String b = id.equals("6") ? "{\"caption\":\"Brama\",\"functionId\":20}" : lampa;
-            byte[] o = b.getBytes("UTF-8");
-            x.sendResponseHeaders(!ok ? 401 : id.equals("9") ? 404 : 200, o.length);
+            byte[] o = json.getBytes("UTF-8");
+            x.sendResponseHeaders(ok ? 200 : 401, o.length);
             x.getResponseBody().write(o);
             x.close();
         });
         s.start();
         String u = "http://127.0.0.1:" + s.getAddress().getPort();
-        rowne(Buduj.sprawdzKanal(u, "tajny", "5"), "Sypialnia ł\"1\"");
-        blad(() -> Buduj.sprawdzKanal(u, "tajny", "6"), "nie jest lampą");
-        blad(() -> Buduj.sprawdzKanal(u, "tajny", "9"), "nie ma kanału");
-        blad(() -> Buduj.sprawdzKanal(u, "inny", "5"), "nie przyjęła");
+        List<Buduj.Kanal> l = Buduj.pobierzKanaly(u, "tajny");
+        rowne(l, List.of(new Buduj.Kanal(5, 0, "Sypialnia ł\"1\""), new Buduj.Kanal(6, 1, "Kanał 6"), new Buduj.Kanal(9, 3, "Roleta")));
+        blad(() -> Buduj.pobierzKanaly(u, "inny"), "nie przyjęła");
         s.stop(0);
+        blad(() -> Buduj.kanalyZJson("[]"), "nie ma kanałów");
+        blad(() -> Buduj.kanalyZJson("<html>"), "niezrozumiałą");
+        blad(() -> Buduj.kanalyZJson("[{\"id\":1"), "niezrozumiałą");
+
+        rowne(Buduj.wybierz("3, 1", l), List.of(l.get(2), l.get(0)));
+        blad(() -> Buduj.wybierz("", l), "same numery");
+        blad(() -> Buduj.wybierz("4", l), "Nie ma");
+        blad(() -> Buduj.wybierz("1,1", l), "dwa razy");
+        blad(() -> Buduj.wybierz("1,2,3,4,5,6,7,8,9,10,11", Collections.nCopies(20, l.get(0))), "Najwyżej");
 
         Path projekt = Files.createTempDirectory("projekt");
         for (String co : List.of("manifest.xml", "monkey.jungle", "source", "resources")) Buduj.kopiuj(Path.of(co), projekt.resolve(co));
         Path sdk = Path.of(a[0]);
-        Path prg = Buduj.zbuduj(projekt, sdk, new Buduj.Dane("https://x.pl", "TAJNY.TOKEN", "5", "A & <B>"));
+        Path prg = Buduj.zbuduj(projekt, sdk, new Buduj.Dane("https://x.pl", "TAJNY.TOKEN", List.of(new Buduj.Kanal(5, 0, "A & <B>"), new Buduj.Kanal(6, 1, "Ż\"\\n"))));
         String xml = Files.readString(prg);
-        if (!xml.contains(">TAJNY.TOKEN<") || !xml.contains("A &amp; &lt;B&gt;")) throw new AssertionError(xml);
-        if (Files.exists(projekt.resolve("lokalne"))) throw new AssertionError("token został w projekcie");
+        if (!xml.contains(">TAJNY.TOKEN<") || !xml.contains("[5, 0, \"A & <B>\"]") || !xml.contains("[6, 1, \"Ż'/n\"]")) throw new AssertionError(xml);
+        if (Files.exists(projekt.resolve("lokalne")) || Files.exists(projekt.resolve("source/Kanaly.mc"))) throw new AssertionError("token został w projekcie");
         System.out.println("Narzędzie budujące: testy w porządku");
     }
 }
