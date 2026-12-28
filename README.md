@@ -6,6 +6,8 @@
 Włącz światło, otwórz bramę i zamknij rolety prosto z nadgarstka.
 Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników systemu SUPLA.
 
+**[Pobierz ze sklepu Connect IQ](https://apps.garmin.com/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830)**
+
 ![Ekrany Suplika: u góry zegarek z kolorowym ekranem, na dole Instinct](grafiki/ekrany.png)
 
 *Grafiki są poglądowe. Na Twoim zegarku czcionki, rozmiary i odcienie mogą się trochę różnić.*
@@ -13,6 +15,7 @@ Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników s
 **Spis treści:**
 [Co potrafi](#co-potrafi) ·
 [Czego potrzebujesz](#czego-potrzebujesz) ·
+[Zegarki](#obsługiwane-zegarki) ·
 [Instalacja](#1-zainstaluj-aplikację) ·
 [Token](#2-pobierz-token-z-supla-cloud) ·
 [ID kanałów](#3-znajdź-id-kanałów) ·
@@ -33,13 +36,36 @@ Na zegarku możesz mieć do **10 kanałów**, w wybranej przez siebie kolejnośc
 
 ## Czego potrzebujesz
 
-- zegarka Garmin z Connect IQ 3.2 lub nowszym (aplikacja była dotąd sprawdzona na Instinct 2X Solar),
+- [obsługiwanego zegarka Garmin](#obsługiwane-zegarki),
 - telefonu połączonego z zegarkiem i z internetem, z aplikacjami **Garmin Connect** i **Connect IQ**,
 - konta w **SUPLA Cloud** z dodanymi urządzeniami.
 
+## Obsługiwane zegarki
+
+Aplikację można zainstalować na ponad 100 modelach, między innymi:
+
+| Seria | Modele |
+|---|---|
+| Fenix | 5 Plus, 6, 7, 8, 9, E |
+| Epix | Gen 2, Pro |
+| Forerunner | 55, 70, 165, 170, 245, 255, 265, 570, 645 Music, 745, 945, 955, 965, 970 |
+| Instinct | 2, 2S, 2X, 3, E, Crossover |
+| Venu | Venu, 2, 3, 4, Sq, Sq 2, X1 |
+| Vivoactive | 3 Music, 4, 5, 6 |
+| Inne | Enduro, MARQ, Descent, tactix, quatix, D2, Approach S50, S70 i S72 |
+
+Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830), w zakładce **Compatible Devices**.
+
+> [!NOTE]
+> To wersja testowa. Na prawdziwym zegarku sprawdzona jest na razie na **Instinct 2X Solar**. Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
+
 ## 1. Zainstaluj aplikację
 
-Suplik jest w fazie testów i nie ma go jeszcze publicznie w sklepie Connect IQ. Link pojawi się tutaj po publikacji.
+1. Otwórz **w telefonie** [stronę Suplika w sklepie Connect IQ](https://apps.garmin.com/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830). Powinna otworzyć się w aplikacji Connect IQ.
+2. Naciśnij **Pobierz** i wybierz swój zegarek, jeśli aplikacja o to zapyta.
+3. Zsynchronizuj zegarek w Garmin Connect.
+
+W sklepie aplikacja nazywa się **Suplik (BETA)**.
 
 ## 2. Pobierz token z SUPLA Cloud
 
