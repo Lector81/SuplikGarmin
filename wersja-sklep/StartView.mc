@@ -10,6 +10,10 @@ class StartView extends WatchUi.View {
     private var _kanaly as Array = [];
     private var _gotowe as Array = [];
     private var _podpis as Number = 0;
+    private var _ktory as Number = 0;
+    private var _pominiete as String = "";
+    private var _powod as String = "";
+    private var _dalej as Boolean = false;
     private var _trwa as Boolean = false;
     private var _odNowa as Boolean = false;
     private var _pierwszyRaz as Boolean = true;
@@ -43,6 +47,10 @@ class StartView extends WatchUi.View {
     private function zacznij() as Void {
         _odNowa = false;
         _gotowe = [];
+        _ktory = 0;
+        _pominiete = "";
+        _powod = "";
+        _dalej = false;
         _podpis = Konto.podpis();
         var wpis = Konto.ustawienie("Kanaly");
         if (Konto.token().equals("")) {
@@ -68,20 +76,50 @@ class StartView extends WatchUi.View {
     }
 
     private function nastepny() as Void {
-        var i = _gotowe.size();
+        var i = _ktory;
         if (i == _kanaly.size()) {
-            _trwa = false;
+            if (_gotowe.size() == 0) {
+                koniec(_powod);
+                return;
+            }
+            _gotowe = (new Parser()).rozroznij(_gotowe);
             Application.Storage.setValue("kanaly", _gotowe);
             Application.Storage.setValue("podpis", _podpis);
-            Konto.start = null;
-            var ekran = Ekrany.lista(_gotowe);
-            WatchUi.switchToView(ekran[0], ekran[1], WatchUi.SLIDE_IMMEDIATE);
+            if (_pominiete.equals("")) {
+                pokazListe();
+            } else {
+                _dalej = true;
+                koniec("Pominięte: " + _pominiete + ". " + Rysunki.nazwaPrzycisku() + ": dalej");
+            }
             return;
         }
         _tekst = "Pobieram kanały " + (i + 1) + "/" + _kanaly.size();
         WatchUi.requestUpdate();
         var klient = new Klient((_kanaly[i] as Array)[0] as Number);
         klient.opis(method(:poOpisie));
+    }
+
+    private function pokazListe() as Void {
+        _trwa = false;
+        Konto.start = null;
+        var ekran = Ekrany.lista(_gotowe);
+        WatchUi.switchToView(ekran[0], ekran[1], WatchUi.SLIDE_IMMEDIATE);
+    }
+
+    function zatwierdz() as Void {
+        if (_dalej) {
+            pokazListe();
+        } else {
+            odNowa();
+        }
+    }
+
+    // Kanał, którego nie da się użyć, nie może zablokować pozostałych.
+    private function pomin(numer as Number, powod as String) as Void {
+        _pominiete = _pominiete + (_pominiete.equals("") ? "" : ", ") + numer;
+        _powod = powod;
+        _ktory = _ktory + 1;
+        nastepny();
     }
 
     function poOpisie(kod as Number, dane as Dictionary or String or Null) as Void {
@@ -92,11 +130,15 @@ class StartView extends WatchUi.View {
             zacznij();
             return;
         }
-        var k = _kanaly[_gotowe.size()] as Array;
+        var k = _kanaly[_ktory] as Array;
         var numer = k[0] as Number;
         if (kod != 200 || !(dane instanceof Dictionary)) {
             var opis = (new Model(RODZAJ_SWIATLO)).opisBledu(kod);
-            koniec((kod == 403 || kod == 404) ? opis + ": " + numer : opis + ". " + Rysunki.nazwaPrzycisku() + ": ponów");
+            if (kod == 403 || kod == 404) {
+                pomin(numer, opis + ": " + numer);
+            } else {
+                koniec(opis + ". " + Rysunki.nazwaPrzycisku() + ": ponów");
+            }
             return;
         }
         var f = dane["functionId"];
@@ -105,7 +147,7 @@ class StartView extends WatchUi.View {
             rodzaj = (new Parser()).rodzaj(f);
         }
         if (rodzaj == null) {
-            koniec("Kanału " + numer + " zegarek nie obsługuje");
+            pomin(numer, "Kanału " + numer + " zegarek nie obsługuje");
             return;
         }
         var nazwa = k[1] as String;
@@ -114,9 +156,10 @@ class StartView extends WatchUi.View {
             nazwa = c;
         }
         if (nazwa.equals("")) {
-            nazwa = "Kanał " + numer;
+            nazwa = (new Parser()).nazwaDomyslna(f as Number);
         }
         _gotowe.add([numer, rodzaj, nazwa]);
+        _ktory = _ktory + 1;
         nastepny();
     }
 
@@ -153,6 +196,6 @@ class StartDelegate extends ZatwierdzDelegate {
     }
 
     function zatwierdz() as Void {
-        _widok.odNowa();
+        _widok.zatwierdz();
     }
 }

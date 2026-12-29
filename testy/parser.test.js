@@ -47,6 +47,16 @@ test("numery i nazwy kanałów", () => {
 test("rodzaje kanałów takie same jak w Buduj.java", () => {
   const java = fs.readFileSync(path.join(k, "narzedzia", "Buduj.java"), "utf8");
   const mapa = new Map([...java.matchAll(/Map\.entry\((\d+), (\d)\)/g)].map((x) => [+x[1], +x[2]]));
-  assert.equal(mapa.size, 12);
+  assert.equal(mapa.size, 26);
   for (let f = 0; f <= 1100; f++) assert.equal(p.rodzaj(f), mapa.get(f) ?? null);
+});
+
+test("nazwy domyślne i rozróżnianie takich samych", () => {
+  assert.equal(p.nazwaDomyslna(20), "Brama");
+  assert.equal(p.nazwaDomyslna(110), "Roleta");
+  assert.equal(p.nazwaDomyslna(180), "Ściemniacz");
+  assert.equal(p.nazwaDomyslna(60), "Czujnik");
+  for (let f = 0; f <= 1100; f++) if (p.rodzaj(f) !== null) assert.notEqual(p.nazwaDomyslna(f), "Kanał", String(f));
+  assert.deepEqual(p.rozroznij([[1, 1, "Brama"], [2, 0, "Lampa"], [3, 1, "Brama"]]), [[1, 1, "Brama 1"], [2, 0, "Lampa"], [3, 1, "Brama 3"]]);
+  assert.deepEqual(p.rozroznij([]), []);
 });

@@ -15,7 +15,10 @@ enum {
     RODZAJ_SWIATLO = 0,
     RODZAJ_BRAMA = 1,
     RODZAJ_FURTKA = 2,
-    RODZAJ_ROLETA = 3
+    RODZAJ_ROLETA = 3,
+    RODZAJ_SCIEMNIACZ = 4,
+    RODZAJ_POMIAR = 5,
+    RODZAJ_CZUJNIK = 6
 }
 
 enum {
@@ -30,23 +33,31 @@ enum {
     ROB_OTWORZ_FURTKE = 8,
     ROB_ODSLON = 9,
     ROB_STOP = 10,
-    ROB_ZASLON = 11
+    ROB_ZASLON = 11,
+    ROB_JASNOSC = 12
 }
 
 // Każda metoda zwraca, co ma teraz zrobić reszta aplikacji (ROB_...).
 // Rozkazy zwracają WYŁĄCZNIE metody wywołane przyciskiem:
-//   nacisnietoStart() - światło, potwierdzono() - brama i furtka, wybranoRolete() - roleta.
+//   nacisnietoStart() - światło, potwierdzono() - brama i furtka, wybranoRolete() - roleta,
+//   wybranoJasnosc() - ściemniacz. Pomiary i czujniki nie wysyłają żadnych rozkazów.
 // Odpowiedź serwera, błąd ani upływ czasu nigdy nie powodują wysłania rozkazu.
 class Model {
     var rodzaj as Number = 0;
     var faza as Number = 0;
-    // Światło: czy włączone. Brama i furtka: czy zamknięta (null, gdy nie ma czujnika).
+    // Światło i ściemniacz: czy włączone. Brama, furtka, czujnik: czy zamknięte (null, gdy nie wiadomo).
     var stan as Boolean or Null = null;
-    // Roleta: ile procent zamknięcia.
+    // Roleta: ile procent zamknięcia. Ściemniacz: ile procent jasności.
     var pozycja as Number or Null = null;
+    // Pomiar gotowy do pokazania, np. "21,5°C".
+    var pomiar as String = "";
+    // Jasność do wysłania przy ROB_JASNOSC.
+    var jasnosc as Number = 0;
     var odczytany as Boolean = false;
     var komunikat as String = "";
     private var _cel as Boolean or Null = null;
+    private var _celJasnosc as Number or Null = null;
+    private var _przed as Number or Null = null;
     private var _odczyty as Number = 0;
     private var _pytaj as Boolean = false;
     private var _wynik as String = "";
@@ -60,6 +71,7 @@ class Model {
             return ROB_NIC;
         }
         _cel = null;
+        _celJasnosc = null;
         _pytaj = false;
         _wynik = "";
         faza = FAZA_ODCZYT;
@@ -84,9 +96,12 @@ class Model {
             _pytaj = true;
             return ROB_ODCZYT;
         }
-        // Gdy nie wiadomo, co się dzieje z lampą, przycisk tylko odczytuje stan.
-        if (stan == null) {
+        // Gdy nie wiadomo, co się dzieje z lampą, przycisk tylko odczytuje stan. Pomiary i czujniki zawsze.
+        if (stan == null || rodzaj == RODZAJ_POMIAR || rodzaj == RODZAJ_CZUJNIK) {
             return odswiez();
+        }
+        if (rodzaj == RODZAJ_SCIEMNIACZ) {
+            return ROB_WYBIERZ;
         }
         _cel = !stan;
         rozkaz();
@@ -124,7 +139,32 @@ class Model {
         return ktore == 1 ? ROB_STOP : ROB_ZASLON;
     }
 
+    // 0 = włącz albo wyłącz, 1-4 = 25, 50, 75, 100% (kolejność z ekranu wyboru).
+    function wybranoJasnosc(ktore as Number) as Number {
+        if (rodzaj != RODZAJ_SCIEMNIACZ || faza != FAZA_WOLNA || stan == null) {
+            return ROB_NIC;
+        }
+        if (ktore < 0 || ktore > 4) {
+            return ROB_NIC;
+        }
+        rozkaz();
+        if (ktore == 0) {
+            _cel = !stan;
+            return _cel ? ROB_WLACZ : ROB_WYLACZ;
+        }
+        _cel = null;
+        jasnosc = ktore * 25;
+        _celJasnosc = jasnosc;
+        _przed = pozycja;
+        return ROB_JASNOSC;
+    }
+
+    private function czySwiatlo() as Boolean {
+        return rodzaj == RODZAJ_SWIATLO || rodzaj == RODZAJ_SCIEMNIACZ;
+    }
+
     private function rozkaz() as Void {
+        _celJasnosc = null;
         _odczyty = 0;
         _pytaj = false;
         _wynik = "";
@@ -135,8 +175,10 @@ class Model {
     private function zapomnij() as Void {
         stan = null;
         pozycja = null;
+        pomiar = "";
         odczytany = false;
         _cel = null;
+        _celJasnosc = null;
         _pytaj = false;
         _wynik = "";
     }
@@ -154,7 +196,7 @@ class Model {
         }
         // Przyjęty albo nie wiadomo (zgubiona odpowiedź, awaria serwera): sprawdzamy stan,
         // ale nie wysyłamy rozkazu drugi raz.
-        if (rodzaj != RODZAJ_SWIATLO) {
+        if (!czySwiatlo()) {
             _wynik = (kod >= 200 && kod < 300) ? "Wysłano" : "Nie potwierdzono";
         }
         faza = FAZA_CZEKANIE;
@@ -170,8 +212,9 @@ class Model {
     }
 
     // wlaczony: światło - czy włączone, brama i furtka - czy zamknięta (null = brak czujnika).
-    // polozenie: roleta - procent zamknięcia (null = nieznane).
-    function poOdczycie(kod as Number, polaczony as Boolean, wlaczony as Boolean or Null, polozenie as Number or Null) as Number {
+    // polozenie: roleta - procent zamknięcia, ściemniacz - jasność (null = nieznane).
+    // tekst: pomiar gotowy do pokazania (null = brak).
+    function poOdczycie(kod as Number, polaczony as Boolean, wlaczony as Boolean or Null, polozenie as Number or Null, tekst as String or Null) as Number {
         if (faza != FAZA_ODCZYT) {
             return ROB_NIC;
         }
@@ -186,7 +229,7 @@ class Model {
             komunikat = "Offline";
             return ROB_NIC;
         }
-        if (rodzaj == RODZAJ_SWIATLO && wlaczony == null) {
+        if (wlaczony == null && (czySwiatlo() || rodzaj == RODZAJ_CZUJNIK)) {
             zapomnij();
             komunikat = "Nieznany stan";
             return ROB_NIC;
@@ -194,6 +237,7 @@ class Model {
         var poprzednia = pozycja;
         stan = wlaczony;
         pozycja = polozenie;
+        pomiar = tekst == null ? "" : tekst;
         odczytany = true;
         komunikat = _wynik;
         if (_pytaj) {
@@ -218,6 +262,18 @@ class Model {
             }
             komunikat = "Bez zmiany";
         }
+        if (_celJasnosc != null && pozycja != _celJasnosc) {
+            // Ściemniacz dochodzi do nowej jasności stopniowo.
+            _odczyty = _odczyty + 1;
+            if (_odczyty < 4) {
+                faza = FAZA_CZEKANIE;
+                return ROB_CZEKAJ;
+            }
+            if (pozycja == _przed) {
+                komunikat = "Bez zmiany";
+            }
+        }
+        _celJasnosc = null;
         _cel = null;
         return ROB_NIC;
     }
@@ -250,7 +306,7 @@ class Model {
     }
 
     function opisStanu() as String {
-        if (faza == FAZA_ROZKAZ || (faza == FAZA_CZEKANIE && rodzaj == RODZAJ_SWIATLO)) {
+        if (faza == FAZA_ROZKAZ || (faza == FAZA_CZEKANIE && czySwiatlo())) {
             return "Wysyłam...";
         }
         if (!odczytany) {
@@ -258,6 +314,18 @@ class Model {
         }
         if (rodzaj == RODZAJ_SWIATLO) {
             return stan ? "Włączone" : "Wyłączone";
+        }
+        if (rodzaj == RODZAJ_SCIEMNIACZ) {
+            if (!stan) {
+                return "Wyłączony";
+            }
+            return pozycja == null ? "Włączony" : "Jasność " + pozycja + "%";
+        }
+        if (rodzaj == RODZAJ_POMIAR) {
+            return pomiar.equals("") ? "Brak odczytu" : pomiar;
+        }
+        if (rodzaj == RODZAJ_CZUJNIK) {
+            return stan ? "Zamknięte" : "Otwarte";
         }
         if (rodzaj == RODZAJ_ROLETA) {
             if (pozycja == null) {
@@ -287,6 +355,12 @@ class Model {
         }
         if (rodzaj == RODZAJ_SWIATLO) {
             return stan ? "wyłącz" : "włącz";
+        }
+        if (rodzaj == RODZAJ_SCIEMNIACZ) {
+            return "steruj";
+        }
+        if (rodzaj == RODZAJ_POMIAR || rodzaj == RODZAJ_CZUJNIK) {
+            return "odśwież";
         }
         return opisPytania().equals("Otworzyć?") ? "otwórz" : "rusz";
     }

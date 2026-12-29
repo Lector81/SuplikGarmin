@@ -20,9 +20,21 @@ module Rysunki {
             && (ksztalt == System.SCREEN_SHAPE_ROUND || ksztalt == System.SCREEN_SHAPE_RECTANGLE);
     }
 
-    // Kolory są z palety, którą mają też zegarki o 64 kolorach (składowe 00, 55, AA, FF).
-    function kolor(k as Number) as Number {
-        return czyKolor() ? k : Graphics.COLOR_WHITE;
+    // pelny: kolor dla ekranów AMOLED. paleta: odpowiednik dla ekranów o 64 kolorach
+    // (składowe 00, 55, AA, FF), bo inne odcienie zegarek zamieniłby po swojemu.
+    function kolor(pelny as Number, paleta as Number) as Number {
+        if (!czyKolor()) {
+            return Graphics.COLOR_WHITE;
+        }
+        var u = System.getDeviceSettings();
+        if (u has :requiresBurnInProtection && u.requiresBurnInProtection) {
+            return pelny;
+        }
+        return paleta;
+    }
+
+    function zielony() as Number {
+        return kolor(0x2BD453, 0x00AA55);
     }
 
     // Grubość linii dopasowana do wielkości ekranu.
@@ -32,7 +44,7 @@ module Rysunki {
     }
 
     function akcent() as Number {
-        return kolor(0x00AA55);
+        return zielony();
     }
 
     function nazwaPrzycisku() as String {
@@ -89,28 +101,33 @@ module Rysunki {
             if (p == null) {
                 pytajnik(dc, x, y);
             } else {
-                dc.setColor(kolor(0x00AAFF), Graphics.COLOR_TRANSPARENT);
+                dc.setColor(kolor(0x58CCFF, 0x00AAFF), Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(x - r, y - r, r * 2, r * 2 * p / 100);
                 dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
                 dc.drawRectangle(x - r, y - r, r * 2, r * 2);
             }
+        } else if (model.rodzaj == RODZAJ_POMIAR) {
+            // Termometr.
+            dc.setColor(kolor(0xFF9F2E, 0xFFAA00), Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x, y + r * 3 / 5, r * 2 / 5);
+            dc.fillRectangle(x - r / 6, y - r, r / 3, r * 3 / 2);
         } else if (s == null) {
             pytajnik(dc, x, y);
-        } else if (model.rodzaj == RODZAJ_SWIATLO) {
-            dc.setColor(kolor(s ? 0xFFAA00 : 0xAAAAAA), Graphics.COLOR_TRANSPARENT);
+        } else if (model.rodzaj == RODZAJ_SWIATLO || model.rodzaj == RODZAJ_SCIEMNIACZ) {
+            dc.setColor(s ? kolor(0xFFD23C, 0xFFAA00) : kolor(0xAAAAAA, 0xAAAAAA), Graphics.COLOR_TRANSPARENT);
             if (s) {
                 dc.fillCircle(x, y, r);
             } else {
                 dc.drawCircle(x, y, r);
             }
         } else if (s) {
-            dc.setColor(kolor(0x00AA55), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(zielony(), Graphics.COLOR_TRANSPARENT);
             // Zamknięta: kraty. Otwarta: same słupki.
             dc.drawRectangle(x - r, y - r, r * 2, r * 2);
             dc.drawLine(x - r / 3, y - r, x - r / 3, y + r);
             dc.drawLine(x + r / 3, y - r, x + r / 3, y + r);
         } else {
-            dc.setColor(kolor(0xFF5500), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(kolor(0xFF9F2E, 0xFF5500), Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(x - r, y - r, 2 * g, r * 2);
             dc.fillRectangle(x + r - 2 * g, y - r, 2 * g, r * 2);
         }

@@ -12,6 +12,8 @@ Co potrafi:
 - światła i włączniki: włącz, wyłącz, podgląd stanu
 - bramy i furtki: zawsze z osobnym pytaniem, żeby nic nie otworzyło się przypadkiem
 - rolety: otwórz, stop, zamknij, podgląd położenia
+- ściemniacze: włącz, wyłącz, jasność 25, 50, 75 lub 100%
+- temperatura, wilgotność i czujniki otwarcia: podgląd
 - do 10 kanałów w wybranej kolejności
 
 Czego potrzebujesz:
@@ -42,6 +44,8 @@ Features:
 - lights and switches: on, off, current state
 - gates and door locks: always with a separate confirmation
 - roller shutters: open, stop, close, current position
+- dimmers: on, off, brightness 25, 50, 75 or 100%
+- temperature, humidity and opening sensors: read only
 - up to 10 channels in the order you choose
 
 You need a SUPLA Cloud account with your devices added, and a phone connected to the watch and to the internet.
@@ -64,7 +68,12 @@ Suplik is not a product of SUPLA or Garmin and is not affiliated with them.
 
 CO NOWEGO (pole What's New)
 
-Światła, bramy, furtki i rolety. Obsługa zegarków okrągłych, prostokątnych i dotykowych.
+Wersja 0.6:
+- ściemniacze, temperatura, wilgotność i czujniki otwarcia
+- jeden nieobsługiwany kanał nie blokuje już pozostałych
+- kanały bez nazwy w SUPLA Cloud mają prostą nazwę, np. Brama
+- nowe ustawienie: szybkie potwierdzanie bramy i furtki
+- nowa ikona i kolory
 
 
 NOTATKA DLA GARMINA (jeśli formularz ma takie pole)

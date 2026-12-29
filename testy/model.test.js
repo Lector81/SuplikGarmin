@@ -5,9 +5,15 @@ const path = require("path");
 const { drzewo, wczytajModel } = require("./monkeyc.js");
 const zrodla = path.join(__dirname, "..", "source");
 const M = wczytajModel(path.join(zrodla, "Model.mc"));
-const ROZKAZY = [M.ROB_WLACZ, M.ROB_WYLACZ, M.ROB_IMPULS_BRAMY, M.ROB_OTWORZ_FURTKE, M.ROB_ODSLON, M.ROB_STOP, M.ROB_ZASLON];
+const ROZKAZY = [M.ROB_WLACZ, M.ROB_WYLACZ, M.ROB_IMPULS_BRAMY, M.ROB_OTWORZ_FURTKE, M.ROB_ODSLON, M.ROB_STOP, M.ROB_ZASLON, M.ROB_JASNOSC];
 
-function nowy(rodzaj) { const m = new M.Model(); m.initialize(rodzaj); return m; }
+function nowy(rodzaj) {
+  const m = new M.Model();
+  m.initialize(rodzaj);
+  const odczyt = m.poOdczycie.bind(m);
+  m.poOdczycie = (kod, polaczony, stan, poz, tekst = null) => odczyt(kod, polaczony, stan, poz ?? null, tekst);
+  return m;
+}
 function zeStanem(wlaczona, rodzaj = M.RODZAJ_SWIATLO, poz = null) {
   const m = nowy(rodzaj);
   assert.equal(m.odswiez(), M.ROB_ODCZYT);
@@ -130,23 +136,59 @@ test("roleta: śledzenie kończy się po zatrzymaniu i zawsze ma koniec", () => 
   }
 });
 
+test("ściemniacz: wybór, jasność i powolne rozjaśnianie", () => {
+  const m = zeStanem(false, M.RODZAJ_SCIEMNIACZ, 0);
+  assert.equal(m.opisStanu(), "Wyłączony");
+  assert.equal(m.nacisnietoStart(true), M.ROB_WYBIERZ);
+  assert.equal(m.wybranoJasnosc(0), M.ROB_WLACZ);
+  m.poRozkazie(200); m.poCzekaniu();
+  assert.equal(m.poOdczycie(200, true, true, 100), M.ROB_NIC);
+  assert.equal(m.wybranoJasnosc(2), M.ROB_JASNOSC);
+  assert.equal(m.jasnosc, 50);
+  assert.equal(m.poRozkazie(200), M.ROB_CZEKAJ);
+  m.poCzekaniu();
+  assert.equal(m.poOdczycie(200, true, true, 80), M.ROB_CZEKAJ);
+  m.poCzekaniu();
+  assert.equal(m.poOdczycie(200, true, true, 50), M.ROB_NIC);
+  assert.equal(m.opisStanu(), "Jasność 50%");
+  assert.equal(m.komunikat, "");
+  m.wybranoJasnosc(4);
+  let r = m.poRozkazie(200), n = 0;
+  while (r === M.ROB_CZEKAJ) { m.poCzekaniu(); n++; r = m.poOdczycie(200, true, true, 50); }
+  assert.equal(n, 4);
+  assert.equal(m.komunikat, "Bez zmiany");
+});
+
+test("pomiar i czujnik: tylko odczyt", () => {
+  const t = nowy(M.RODZAJ_POMIAR);
+  t.odswiez();
+  t.poOdczycie(200, true, null, null, "21,5°C 45%");
+  assert.equal(t.opisStanu(), "21,5°C 45%");
+  assert.equal(t.nacisnietoStart(true), M.ROB_ODCZYT);
+  t.poOdczycie(200, true, null, null, "");
+  assert.equal(t.opisStanu(), "Brak odczytu");
+  const c = zeStanem(false, M.RODZAJ_CZUJNIK);
+  assert.equal(c.opisStanu(), "Otwarte");
+  assert.equal(c.nacisnietoStart(true), M.ROB_ODCZYT);
+});
+
 test("losowo: rozkaz powstaje tylko z właściwego przycisku", () => {
   let z = 7;
   const los = (n) => (z = (Math.imul(z, 1103515245) + 12345) >>> 0, (z >>> 16) % n);
   const kody = [200, 202, 401, 404, 500, -104, -300, -400];
-  const skad = { 0: "start", 1: "tak", 2: "tak", 3: "roleta" };
-  for (const rodzaj of [0, 1, 2, 3]) {
+  const skad = { 0: "start", 1: "tak", 2: "tak", 3: "roleta", 4: "jasnosc" };
+  for (const rodzaj of [0, 1, 2, 3, 4, 5, 6]) {
     const m = nowy(rodzaj);
     let rozkazy = 0;
     for (let i = 0; i < 50000; i++) {
-      const k = ["start", "tak", "roleta", "odswiez", "poRozkazie", "poCzekaniu", "poOdczycie"][los(7)];
+      const k = ["start", "tak", "roleta", "odswiez", "poRozkazie", "poCzekaniu", "poOdczycie", "jasnosc"][los(8)];
       const r = k === "start" ? m.nacisnietoStart(los(2) > 0) : k === "tak" ? m.potwierdzono(los(2) > 0)
-        : k === "roleta" ? m.wybranoRolete(los(4)) : k === "odswiez" ? m.odswiez()
+        : k === "roleta" ? m.wybranoRolete(los(4)) : k === "jasnosc" ? m.wybranoJasnosc(los(6)) : k === "odswiez" ? m.odswiez()
         : k === "poRozkazie" ? m.poRozkazie(kody[los(8)]) : k === "poCzekaniu" ? m.poCzekaniu()
         : m.poOdczycie(kody[los(3)], los(4) > 0, [true, false, null][los(3)], [null, 0, 50, 100][los(4)]);
       if (ROZKAZY.includes(r)) { assert.equal(k, skad[rodzaj]); rozkazy++; }
       m.opisStanu(); m.opisPrzycisku();
     }
-    assert.ok(rozkazy > 100);
+    if (rodzaj >= 5) assert.equal(rozkazy, 0); else assert.ok(rozkazy > 100);
   }
 });

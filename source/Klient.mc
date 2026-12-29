@@ -35,10 +35,10 @@ class Klient {
         }, odbiorca);
     }
 
-    function wykonaj(akcja as String, odbiorca as Method(kod as Number, dane as Dictionary or String or Null) as Void) as Void {
+    function wykonaj(rozkaz as Dictionary, odbiorca as Method(kod as Number, dane as Dictionary or String or Null) as Void) as Void {
         // SUPLA wymaga PATCH, którego Garmin nie ma. Serwer (Symfony) traktuje
         // POST z tym nagłówkiem jak PATCH.
-        Communications.makeWebRequest(_url, { "action" => akcja }, {
+        Communications.makeWebRequest(_url, rozkaz, {
             :method => Communications.HTTP_REQUEST_METHOD_POST,
             :headers => {
                 "Authorization" => "Bearer " + _token,

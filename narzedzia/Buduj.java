@@ -25,13 +25,16 @@ public class Buduj {
     static final String ID_BETA = "be326bfa-0c76-49c5-babd-6a4b47fa10a3";
     static final String ID_PUBLICZNA = "18e3bc2c-7aa5-4082-afe4-1ddafbcf6ab6";
     // Rodzaje mają te same numery co RODZAJ_... w source/Model.mc.
-    static final String[] RODZAJE = {"światło / włącznik", "brama", "furtka / zamek", "roleta"};
+    static final String[] RODZAJE = {"światło / włącznik", "brama", "furtka / zamek", "roleta", "ściemniacz", "temperatura / wilgotność", "czujnik otwarcia"};
     // Numery funkcji SUPLA. Bramy rolowanej (950) celowo nie ma: byłaby sterowana bez pytania.
     static final Map<Integer, Integer> FUNKCJE = Map.ofEntries(
         Map.entry(130, 0), Map.entry(140, 0), Map.entry(300, 0),
         Map.entry(20, 1), Map.entry(30, 1),
         Map.entry(10, 2), Map.entry(90, 2),
-        Map.entry(110, 3), Map.entry(115, 3), Map.entry(900, 3), Map.entry(930, 3), Map.entry(940, 3));
+        Map.entry(110, 3), Map.entry(115, 3), Map.entry(900, 3), Map.entry(930, 3), Map.entry(940, 3),
+        Map.entry(180, 4), Map.entry(185, 4), Map.entry(200, 4), Map.entry(205, 4),
+        Map.entry(40, 5), Map.entry(42, 5), Map.entry(45, 5),
+        Map.entry(50, 6), Map.entry(60, 6), Map.entry(70, 6), Map.entry(100, 6), Map.entry(120, 6), Map.entry(125, 6), Map.entry(230, 6));
 
     static class Blad extends RuntimeException { Blad(String m) { super(m); } }
     record Kanal(int numer, int rodzaj, String nazwa) {}
@@ -177,7 +180,7 @@ public class Buduj {
             String nazwa = m.get("caption") instanceof String c ? c.replaceAll("\\p{Cntrl}", " ").strip() : "";
             l.add(new Kanal(id.intValue(), rodzaj, nazwa.isEmpty() ? "Kanał " + id.intValue() : nazwa));
         }
-        if (l.isEmpty()) throw new Blad("nie ma kanałów, które obsługuje zegarek (światła, bramy, furtki, rolety).");
+        if (l.isEmpty()) throw new Blad("nie ma kanałów, które obsługuje zegarek (światła, ściemniacze, bramy, furtki, rolety, temperatura, czujniki otwarcia).");
         l.sort(Comparator.comparingInt(Kanal::rodzaj).thenComparing(Kanal::nazwa).thenComparingInt(Kanal::numer));
         return l;
     }

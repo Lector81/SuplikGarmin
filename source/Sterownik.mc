@@ -31,8 +31,9 @@ class Sterownik {
         zrob(model.potwierdzono(swiezszyNiz(30000)));
     }
 
-    function wybranoRolete(ktore as Number) as Void {
-        zrob(model.wybranoRolete(ktore));
+    // Pozycja z ekranu wyboru rolety albo ściemniacza.
+    function wybrano(ktore as Number) as Void {
+        zrob(model.rodzaj == RODZAJ_SCIEMNIACZ ? model.wybranoJasnosc(ktore) : model.wybranoRolete(ktore));
     }
 
     // Wyjście z ekranu kanału: spóźnione odpowiedzi nie mogą już nic pokazać ani zrobić.
@@ -53,11 +54,13 @@ class Sterownik {
         var polaczony = false;
         var wlaczony = null;
         var polozenie = null;
+        var tekst = null;
+        var swiatlo = model.rodzaj == RODZAJ_SWIATLO || model.rodzaj == RODZAJ_SCIEMNIACZ;
         if (dane instanceof Dictionary) {
             var c = dane["connected"];
             // Czujnik bramy: "hi" = true oznacza, że jest zamknięta.
-            var o = dane[model.rodzaj == RODZAJ_SWIATLO ? "on" : "hi"];
-            var s = dane["shut"];
+            var o = dane[swiatlo ? "on" : "hi"];
+            var s = dane[model.rodzaj == RODZAJ_SCIEMNIACZ ? "brightness" : "shut"];
             if (c instanceof Boolean) {
                 polaczony = c;
             }
@@ -68,11 +71,29 @@ class Sterownik {
             if (s instanceof Number && dane["notCalibrated"] != true) {
                 polozenie = s;
             }
+            tekst = opisPomiaru(dane["temperature"], dane["humidity"]);
         }
         if (kod == 200) {
             _czasOdczytu = System.getTimer();
         }
-        zrob(model.poOdczycie(kod, polaczony, wlaczony, polozenie));
+        zrob(model.poOdczycie(kod, polaczony, wlaczony, polozenie, tekst));
+    }
+
+    // Bez pomiaru serwer podaje temperaturę poniżej -270 albo wilgotność poniżej zera.
+    private function opisPomiaru(t, w) as String {
+        var wynik = "";
+        if ((t instanceof Number || t instanceof Float || t instanceof Double) && t > -270) {
+            var liczba = t.toFloat().format("%.1f");
+            var kropka = liczba.find(".");
+            if (kropka != null) {
+                liczba = (liczba.substring(0, kropka) as String) + "," + (liczba.substring(kropka + 1, liczba.length()) as String);
+            }
+            wynik = liczba + "°C";
+        }
+        if ((w instanceof Number || w instanceof Float || w instanceof Double) && w >= 0) {
+            wynik = wynik + (wynik.equals("") ? "" : " ") + w.toFloat().format("%.0f") + "%";
+        }
+        return wynik;
     }
 
     function poRozkazie(kod as Number, dane as Dictionary or String or Null) as Void {
@@ -91,18 +112,30 @@ class Sterownik {
         if (co == ROB_ODCZYT) {
             _klient.czytaj(method(:poOdczycie));
         } else if (co == ROB_CZEKAJ) {
-            _timer.start(method(:poCzekaniu), model.rodzaj == RODZAJ_SWIATLO ? 1500 : 3000, false);
+            _timer.start(method(:poCzekaniu), model.rodzaj == RODZAJ_SWIATLO || model.rodzaj == RODZAJ_SCIEMNIACZ ? 1500 : 3000, false);
         } else if (co == ROB_PYTAJ) {
-            // Zaznaczone jest "Nie". Żeby ruszyć bramę, trzeba przejść na "Tak" i nacisnąć GPS.
+            // Zaznaczone jest "Nie". Żeby ruszyć bramę, trzeba przejść na "Tak" i zatwierdzić.
+            // Przy szybkim potwierdzaniu (ustawienie w telefonie) od razu zaznaczone jest "Tak".
             var pytanie = new ListaView(nazwa, model.opisPytania(), ["Nie", "Tak"]);
+            pytanie.wybrany = Konto.szybko() ? 1 : 0;
             WatchUi.pushView(pytanie, new PytanieDelegate(pytanie, self), WatchUi.SLIDE_IMMEDIATE);
         } else if (co == ROB_WYBIERZ) {
-            var wybor = new ListaView(nazwa, model.opisStanu(), ["Otwórz", "Stop", "Zamknij"]);
-            wybor.wybrany = 1;
-            WatchUi.pushView(wybor, new RoletaDelegate(wybor, self), WatchUi.SLIDE_IMMEDIATE);
+            var pozycje = ["Otwórz", "Stop", "Zamknij"] as Array<String>;
+            var opis = model.opisStanu();
+            if (model.rodzaj == RODZAJ_SCIEMNIACZ) {
+                pozycje = [model.stan ? "Wyłącz" : "Włącz", "25%", "50%", "75%", "100%"] as Array<String>;
+                opis = "Jasność";
+            }
+            var wybor = new ListaView(nazwa, opis, pozycje);
+            wybor.wybrany = model.rodzaj == RODZAJ_SCIEMNIACZ ? 0 : 1;
+            WatchUi.pushView(wybor, new WyborDelegate(wybor, self), WatchUi.SLIDE_IMMEDIATE);
         } else if (co != ROB_NIC) {
             _timer.stop();
-            _klient.wykonaj(akcja(co), method(:poRozkazie));
+            var rozkaz = { "action" => akcja(co) } as Dictionary;
+            if (co == ROB_JASNOSC) {
+                rozkaz["brightness"] = model.jasnosc;
+            }
+            _klient.wykonaj(rozkaz, method(:poRozkazie));
         }
         WatchUi.requestUpdate();
     }
@@ -127,6 +160,9 @@ class Sterownik {
         }
         if (co == ROB_ZASLON) {
             return "SHUT";
+        }
+        if (co == ROB_JASNOSC) {
+            return "SET_RGBW_PARAMETERS";
         }
         return "STOP";
     }

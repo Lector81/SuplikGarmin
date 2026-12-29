@@ -6,7 +6,7 @@
 Włącz światło, otwórz bramę i zamknij rolety prosto z nadgarstka.
 Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników systemu SUPLA.
 
-**[Pobierz ze sklepu Connect IQ](https://apps.garmin.com/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830)**
+**[Pobierz ze sklepu Connect IQ](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0)**
 
 ![Ekrany Suplika: u góry zegarek z kolorowym ekranem, na dole Instinct](grafiki/ekrany.png)
 
@@ -29,8 +29,11 @@ Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników s
 | Kanał | Co zrobisz z zegarka |
 |---|---|
 | 💡 Światła i włączniki | włączysz, wyłączysz, sprawdzisz stan |
+| 🔆 Ściemniacze | włączysz, wyłączysz, ustawisz jasność 25, 50, 75 lub 100% |
 | 🚗 Bramy i furtki | otworzysz lub ruszysz, zawsze po osobnym pytaniu |
 | 🪟 Rolety | otworzysz, zatrzymasz, zamkniesz, sprawdzisz położenie |
+| 🌡️ Termometry i higrometry | sprawdzisz temperaturę i wilgotność |
+| 🚪 Czujniki otwarcia | sprawdzisz, czy otwarte, czy zamknięte |
 
 Na zegarku możesz mieć do **10 kanałów**, w wybranej przez siebie kolejności.
 
@@ -54,18 +57,16 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 | Vivoactive | 3 Music, 4, 5, 6 |
 | Inne | Enduro, MARQ, Descent, tactix, quatix, D2, Approach S50, S70 i S72 |
 
-Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830), w zakładce **Compatible Devices**.
+Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0), w zakładce **Zgodne urządzenia**.
 
 > [!NOTE]
-> To wersja testowa. Na prawdziwym zegarku sprawdzona jest na razie na **Instinct 2X Solar**. Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
+> To wersja testowa. Na prawdziwym zegarku działa na razie na **Instinct 2X Solar** i **Fenix 7X Solar**. Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
 
 ## 1. Zainstaluj aplikację
 
-1. Otwórz **w telefonie** [stronę Suplika w sklepie Connect IQ](https://apps.garmin.com/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830). Powinna otworzyć się w aplikacji Connect IQ.
+1. Otwórz **w telefonie** [stronę Suplika w sklepie Connect IQ](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0). Powinna otworzyć się w aplikacji Connect IQ.
 2. Naciśnij **Pobierz** i wybierz swój zegarek, jeśli aplikacja o to zapyta.
 3. Zsynchronizuj zegarek w Garmin Connect.
-
-W sklepie aplikacja nazywa się **Suplik (BETA)**.
 
 ## 2. Pobierz token z SUPLA Cloud
 
@@ -115,7 +116,7 @@ To samo ID jest na końcu adresu strony kanału: `.../channels/1234`.
 1234, 1250, 1301
 ```
 
-Zegarek pobierze nazwy z SUPLA Cloud. To najszybszy sposób.
+Zegarek pobierze nazwy z SUPLA Cloud. To najszybszy sposób. Kanał bez nazwy w SUPLA Cloud dostanie prostą nazwę, np. „Brama”.
 
 ### Sposób 2: ID z własną nazwą
 
@@ -132,6 +133,10 @@ Zegarek pokaże Twoje nazwy, a w SUPLA nic się nie zmieni. Przydaje się, gdy n
 - Oba sposoby możesz łączyć: `1234 Brama, 1250, 1301`.
 - Najlepiej wyglądają nazwy do ok. 12 znaków. Dłuższe zegarek skróci.
 - Nazwa nie może zaczynać się od cyfry. Zamiast `1250 2 piętro` wpisz `1250 Piętro 2`.
+
+### Szybkie potwierdzanie bramy i furtki
+
+Przed ruszeniem bramy zegarek pyta, a zaznaczone jest „Nie”. Jeśli włączysz to ustawienie, od razu zaznaczone będzie „Tak”, więc wystarczą dwa kliknięcia. Domyślnie jest wyłączone, bo łatwiej wtedy o przypadkowe otwarcie.
 
 Na koniec zapisz ustawienia i **zsynchronizuj zegarek** w Garmin Connect.
 
@@ -170,7 +175,8 @@ Jeśli zmienisz nazwę kanału w SUPLA Cloud, zegarek sam tego nie zauważy. Zmi
 | Brak uprawnień | Sprawdź, czy token ma prawa `channels_r` i `channels_ea` i czy kanał jest na Twoim koncie. |
 | Popraw numery kanałów | Wpisz numery po przecinku, np. `1234, 1250`. |
 | Brak kanału | Sprawdź ID kanału w SUPLA Cloud. |
-| Kanału … zegarek nie obsługuje | Suplik obsługuje światła, włączniki, bramy, furtki i rolety. Usuń ten numer. |
+| Pominięte: … | Tych kanałów zegarek nie obsługuje albo nie ma ich na Twoim koncie. Pozostałe działają. Usuń te numery z ustawień. |
+| Kanału … zegarek nie obsługuje | Żaden z wpisanych kanałów nie jest obsługiwany. Listę znajdziesz w części [Co potrafi](#co-potrafi). |
 | Brak telefonu | Sprawdź Bluetooth i czy Garmin Connect działa w telefonie. |
 | Offline | Urządzenie SUPLA nie ma połączenia z internetem. |
 | Nie potwierdzono | Nie wiadomo, czy rozkaz dotarł. Sprawdź stan, zanim go powtórzysz. |

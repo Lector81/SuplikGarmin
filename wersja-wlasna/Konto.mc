@@ -11,6 +11,10 @@ module Konto {
         return WatchUi.loadResource(Rez.Strings.Token) as String;
     }
 
+    function szybko() as Boolean {
+        return false;
+    }
+
     function pierwszyEkran() {
         return Ekrany.lista(Kanaly.lista());
     }

@@ -30,7 +30,7 @@ class KanalView extends WatchUi.View {
         var czynnosc = model.opisPrzycisku();
         if (!model.komunikat.equals("")) {
             if (model.czyBlad()) {
-                dc.setColor(Rysunki.kolor(0xFF5555), Graphics.COLOR_TRANSPARENT);
+                dc.setColor(Rysunki.kolor(0xFF5A4F, 0xFF5555), Graphics.COLOR_TRANSPARENT);
             }
             Rysunki.wiersz(dc, y, Graphics.FONT_XTINY, model.komunikat);
         } else if (!czynnosc.equals("")) {

@@ -32,7 +32,7 @@ public class BudujTest {
         s.start();
         String u = "http://127.0.0.1:" + s.getAddress().getPort();
         List<Buduj.Kanal> l = Buduj.pobierzKanaly(u, "tajny");
-        rowne(l, List.of(new Buduj.Kanal(5, 0, "Sypialnia ł\"1\""), new Buduj.Kanal(6, 1, "Kanał 6"), new Buduj.Kanal(9, 3, "Roleta")));
+        rowne(l, List.of(new Buduj.Kanal(5, 0, "Sypialnia ł\"1\""), new Buduj.Kanal(6, 1, "Kanał 6"), new Buduj.Kanal(9, 3, "Roleta"), new Buduj.Kanal(7, 5, "Termometr")));
         blad(() -> Buduj.pobierzKanaly(u, "inny"), "nie przyjęła");
         s.stop(0);
         blad(() -> Buduj.kanalyZJson("[]"), "nie ma kanałów");
@@ -41,7 +41,7 @@ public class BudujTest {
 
         rowne(Buduj.wybierz("3, 1", l), List.of(l.get(2), l.get(0)));
         blad(() -> Buduj.wybierz("", l), "same numery");
-        blad(() -> Buduj.wybierz("4", l), "Nie ma");
+        blad(() -> Buduj.wybierz("5", l), "Nie ma");
         blad(() -> Buduj.wybierz("1,1", l), "dwa razy");
         blad(() -> Buduj.wybierz("1,2,3,4,5,6,7,8,9,10,11", Collections.nCopies(20, l.get(0))), "Najwyżej");
 

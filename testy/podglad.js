@@ -38,7 +38,7 @@ function ekran(o, rysuj, opis) {
   } };
   const WatchUi = { View: class { initialize() {} }, BehaviorDelegate: class { initialize() {} }, requestUpdate() {} };
   if (o.okno) WatchUi.getSubscreen = () => o.okno;
-  const System = { SCREEN_SHAPE_ROUND: 1, SCREEN_SHAPE_RECTANGLE: 3, getDeviceSettings: () => ({ screenShape: o.kszt, isTouchScreen: !!o.dotyk }) };
+  const System = { SCREEN_SHAPE_ROUND: 1, SCREEN_SHAPE_RECTANGLE: 3, getDeviceSettings: () => ({ screenShape: o.kszt, isTouchScreen: !!o.dotyk, requiresBurnInProtection: o.w > 300 }) };
   dodaj(Number, "toNumber", function () { return Math.trunc(this); });
   dodaj(String, "toUpper", function () { return this.toUpperCase(); });
   new Function("Graphics", "WatchUi", "System", "rysuj", "dc", kod + "\nrysuj({ ListaView, KanalView, Model, Rysunki }, dc);")(G, WatchUi, System, rysuj, dc);
@@ -60,10 +60,10 @@ const zegarki = [
   { n: "prostokąt 320x360", w: 320, h: 360, kszt: 3, xt: 33, sm: 42, dotyk: true },
 ];
 const lista = (t, o, p, w) => (K, dc) => { const v = new K.ListaView(t, o, p); v.wybrany = w; v.onUpdate(dc); };
-const kanal = (rodzaj, stan, poz, nazwa, kom) => (K, dc) => {
+const kanal = (rodzaj, stan, poz, nazwa, kom, pomiar) => (K, dc) => {
   const m = new K.Model();
   m.initialize(rodzaj);
-  if (stan !== "?") { m.odswiez(); m.poOdczycie(200, true, stan, poz); }
+  if (stan !== "?") { m.odswiez(); m.poOdczycie(200, true, stan, poz, pomiar); }
   if (kom) m.komunikat = kom;
   new K.KanalView({ model: m, nazwa }).onUpdate(dc);
 };
@@ -77,6 +77,10 @@ const ekrany = [
   ["brama", kanal(1, true, null, "Brama wjazdowa")],
   ["brama otwarta", kanal(1, false, null, "Brama wjazdowa")],
   ["roleta", kanal(3, null, 40, "Roleta salon")],
+  ["ściemniacz", kanal(4, true, 50, "Salon")],
+  ["jasność", lista("Salon", "Jasność", ["Wyłącz", "25%", "50%", "75%", "100%"], 2)],
+  ["temperatura", kanal(5, null, null, "Temp. na dworze", "", "-12,5°C 100%")],
+  ["czujnik", kanal(6, false, null, "Okno kuchnia")],
   ["błąd", kanal(1, "?", null, "Brama", "Nie potwierdzono")],
 ];
 const html = ekrany.map(([o, f]) => `<section>${zegarki.map((g) => ekran(g, f, o)).join("")}</section>`).join("");

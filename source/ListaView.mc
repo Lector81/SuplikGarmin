@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Prosta lista: używana dla kanałów, dla pytania "Otworzyć?" i dla ruchów rolety.
+// Prosta lista: używana dla kanałów, dla pytania "Otworzyć?" i dla wyboru ruchu rolety albo jasności.
 class ListaView extends WatchUi.View {
     var wybrany as Number = 0;
     private var _tytul as String;
@@ -175,7 +175,7 @@ class PytanieDelegate extends ListaDelegate {
     }
 }
 
-class RoletaDelegate extends ListaDelegate {
+class WyborDelegate extends ListaDelegate {
     private var _sterownik as Sterownik;
 
     function initialize(lista as ListaView, sterownik as Sterownik) {
@@ -186,6 +186,6 @@ class RoletaDelegate extends ListaDelegate {
     function zatwierdz() as Void {
         var ktore = _lista.wybrany;
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-        _sterownik.wybranoRolete(ktore);
+        _sterownik.wybrano(ktore);
     }
 }
