@@ -34,8 +34,12 @@ Suplik to darmowa, nieoficjalna aplikacja na zegarki Garmin dla użytkowników s
 | 🪟 Rolety | otworzysz, zatrzymasz, zamkniesz, sprawdzisz położenie |
 | 🌡️ Termometry i higrometry | sprawdzisz temperaturę i wilgotność |
 | 🚪 Czujniki otwarcia | sprawdzisz, czy otwarte, czy zamknięte |
+| ▶️ Sceny | uruchomisz lub przerwiesz, zawsze po osobnym pytaniu |
+| 👥 Grupy świateł i rolet | sterujesz wszystkimi naraz, sprawdzisz, ile jest włączonych lub zamkniętych |
 
-Na zegarku możesz mieć do **10 kanałów**, w wybranej przez siebie kolejności.
+Grup bram i furtek celowo nie ma, żeby jedno kliknięcie nie ruszyło kilku bram naraz.
+
+Na zegarku możesz mieć razem do **10 kanałów, scen i grup**, w wybranej przez siebie kolejności.
 
 ## Czego potrzebujesz
 
@@ -49,9 +53,9 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 
 | Seria | Modele |
 |---|---|
-| Fenix | 5 Plus, 6, 7, 8, 9, E |
+| Fenix | 5, 5 Plus, 6, 7, 8, 9, E |
 | Epix | Gen 2, Pro |
-| Forerunner | 55, 70, 165, 170, 245, 255, 265, 570, 645 Music, 745, 945, 955, 965, 970 |
+| Forerunner | 55, 70, 165, 170, 245, 255, 265, 570, 645, 645 Music, 745, 935, 945, 955, 965, 970 |
 | Instinct | 2, 2S, 2X, 3, E, Crossover |
 | Venu | Venu, 2, 3, 4, Sq, Sq 2, X1 |
 | Vivoactive | 3 Music, 4, 5, 6 |
@@ -60,7 +64,10 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0), w zakładce **Zgodne urządzenia**.
 
 > [!NOTE]
-> To wersja testowa. Na prawdziwym zegarku działa na razie na **Instinct 2X Solar** i **Fenix 7X Solar**. Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
+> To wersja testowa. Na prawdziwym zegarku działa na razie na **Instinct 2X Solar**, **Instinct 3 Solar**, **Fenix 7X Solar** i **Fenix 7X Sapphire Solar**. Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
+
+> [!NOTE]
+> **Wersja 0.7** dodaje sceny, grupy oraz zegarki Fenix 5, Forerunner 645 i 935. Jeśli sklep pokazuje jeszcze wersję 0.6, poczekaj na aktualizację.
 
 ## 1. Zainstaluj aplikację
 
@@ -75,9 +82,13 @@ Token to klucz, dzięki któremu zegarek może sterować Twoimi kanałami. Najwy
 1. Zaloguj się do [SUPLA Cloud](https://cloud.supla.org).
 2. Wejdź w **Moje konto → Bezpieczeństwo → Osobiste tokeny dostępu**.
 3. Utwórz nowy token i nazwij go np. `Suplik`.
-4. W części **Kanały** włącz tylko dwa prawa:
+4. W części **Kanały** włącz dwa prawa:
    - ✅ **odczyt** (`channels_r`),
    - ✅ **wykonywanie akcji** (`channels_ea`).
+
+   Jeśli chcesz używać **scen** lub **grup** (od wersji 0.7), włącz też odczyt i wykonywanie akcji przy nich:
+   - sceny: `scenes_r` i `scenes_ea`,
+   - grupy kanałów: `channelgroups_r` i `channelgroups_ea`.
 
    Resztę zostaw wyłączoną.
 
@@ -98,6 +109,8 @@ Znaki `==` na końcu też należą do tokenu.
 
 To samo ID jest na końcu adresu strony kanału: `.../channels/1234`.
 
+ID sceny i grupy znajdziesz tak samo, na ich stronach w SUPLA Cloud.
+
 > [!NOTE]
 > Na kafelku jest też ID lokalizacji, obok jej nazwy. Tego nie wpisuj.
 
@@ -106,7 +119,7 @@ To samo ID jest na końcu adresu strony kanału: `.../channels/1234`.
 1. Otwórz aplikację **Connect IQ** i wejdź w swój zegarek.
 2. Na liście aplikacji wybierz **Suplik → Ustawienia**.
 3. W polu **Token SUPLA** wklej cały token.
-4. W polu **Numery kanałów** wpisz kanały na jeden z dwóch sposobów.
+4. W polu **Numery kanałów, scen i grup** wpisz kanały na jeden z dwóch sposobów.
 
 ![Dwa sposoby wpisania kanałów: same ID albo ID z nazwą](grafiki/ustawienia.png)
 
@@ -126,6 +139,16 @@ Zegarek pobierze nazwy z SUPLA Cloud. To najszybszy sposób. Kanał bez nazwy w 
 
 Zegarek pokaże Twoje nazwy, a w SUPLA nic się nie zmieni. Przydaje się, gdy nazwy w SUPLA są długie.
 
+### Sceny i grupy (od wersji 0.7)
+
+Przed ID sceny wpisz literę **S**, a przed ID grupy literę **G**:
+
+```
+1234 Brama, S5 Wychodzę, G7 Rolety
+```
+
+Potrzebny jest token z prawami do scen lub grup. Token utworzony wcześniej, tylko z prawami do kanałów, ich nie obsłuży, więc utwórz nowy i wklej go w ustawieniach. Jeśli używasz samych kanałów, stary token wystarczy.
+
 ### Zasady
 
 - Kanały oddzielaj **przecinkami**.
@@ -134,9 +157,9 @@ Zegarek pokaże Twoje nazwy, a w SUPLA nic się nie zmieni. Przydaje się, gdy n
 - Najlepiej wyglądają nazwy do ok. 12 znaków. Dłuższe zegarek skróci.
 - Nazwa nie może zaczynać się od cyfry. Zamiast `1250 2 piętro` wpisz `1250 Piętro 2`.
 
-### Szybkie potwierdzanie bramy i furtki
+### Szybkie potwierdzanie
 
-Przed ruszeniem bramy zegarek pyta, a zaznaczone jest „Nie”. Jeśli włączysz to ustawienie, od razu zaznaczone będzie „Tak”, więc wystarczą dwa kliknięcia. Domyślnie jest wyłączone, bo łatwiej wtedy o przypadkowe otwarcie.
+Przed ruszeniem bramy, otwarciem furtki i uruchomieniem sceny zegarek pyta, a zaznaczone jest „Nie”. Jeśli włączysz to ustawienie, od razu zaznaczone będzie „Tak”, więc wystarczą dwa kliknięcia. Domyślnie jest wyłączone, bo łatwiej wtedy o przypadkowe otwarcie.
 
 Na koniec zapisz ustawienia i **zsynchronizuj zegarek** w Garmin Connect.
 
@@ -160,7 +183,7 @@ Na Instinctach z dwukolorowym ekranem Suplik jest czarno-biały, tak jak w dolny
 
 ## Zmiana kanałów lub nazw
 
-Popraw pole **Numery kanałów** w telefonie, zapisz i zsynchronizuj zegarek. Potem zamknij Suplika i otwórz go ponownie.
+Popraw pole **Numery kanałów, scen i grup** w telefonie, zapisz i zsynchronizuj zegarek. Potem zamknij Suplika i otwórz go ponownie.
 
 Jeśli zmienisz nazwę kanału w SUPLA Cloud, zegarek sam tego nie zauważy. Zmień wtedy cokolwiek w polu z numerami, np. dopisz przecinek na końcu.
 
@@ -173,10 +196,11 @@ Jeśli zmienisz nazwę kanału w SUPLA Cloud, zegarek sam tego nie zauważy. Zmi
 | Zły koniec tokenu | Brakuje części po kropce. Wklej cały token. |
 | Zły token | Token jest unieważniony lub przepisany z błędem. Utwórz nowy. |
 | Brak uprawnień | Sprawdź, czy token ma prawa `channels_r` i `channels_ea` i czy kanał jest na Twoim koncie. |
-| Popraw numery kanałów | Wpisz numery po przecinku, np. `1234, 1250`. |
+| Token bez praw | Token nie ma praw do scen lub grup. [Utwórz nowy](#2-pobierz-token-z-supla-cloud) i wklej go w ustawieniach. |
+| Popraw numery | Wpisz numery po przecinku, np. `1234, S5, G7`. |
 | Brak kanału | Sprawdź ID kanału w SUPLA Cloud. |
 | Pominięte: … | Tych kanałów zegarek nie obsługuje albo nie ma ich na Twoim koncie. Pozostałe działają. Usuń te numery z ustawień. |
-| Kanału … zegarek nie obsługuje | Żaden z wpisanych kanałów nie jest obsługiwany. Listę znajdziesz w części [Co potrafi](#co-potrafi). |
+| …: zegarek tego nie obsługuje | Żaden z wpisanych kanałów nie jest obsługiwany. Listę znajdziesz w części [Co potrafi](#co-potrafi). |
 | Brak telefonu | Sprawdź Bluetooth i czy Garmin Connect działa w telefonie. |
 | Offline | Urządzenie SUPLA nie ma połączenia z internetem. |
 | Nie potwierdzono | Nie wiadomo, czy rozkaz dotarł. Sprawdź stan, zanim go powtórzysz. |
@@ -185,7 +209,7 @@ Jeśli zmienisz nazwę kanału w SUPLA Cloud, zegarek sam tego nie zauważy. Zmi
 
 ## Bezpieczeństwo i prywatność
 
-- **Nikomu nie dawaj tokenu** i nie pokazuj go na zrzutach ekranu. Kto go ma, może sterować wszystkimi kanałami na Twoim koncie, nie tylko tymi z zegarka.
+- **Nikomu nie dawaj tokenu** i nie pokazuj go na zrzutach ekranu. Kto go ma, może sterować wszystkimi kanałami na Twoim koncie, nie tylko tymi z zegarka. Jeśli dasz mu prawa do scen i grup, to także nimi.
 - **Po zgubieniu zegarka lub telefonu** unieważnij token w SUPLA Cloud.
 - Ustawienia i połączenia przechodzą przez aplikację Garmin w telefonie. Zegarek łączy się tylko z Twoim serwerem SUPLA.
 - Autor nie zbiera żadnych danych i nie ma własnego serwera.
