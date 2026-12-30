@@ -63,7 +63,8 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 
 Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0), w zakładce **Zgodne urządzenia**.
 
-> [!NOTE]
+> **ℹ️ Uwaga**
+>
 > To wersja testowa. Według użytkowników działa na zegarkach:
 > - **Instinct** 2X Solar i 3 Solar,
 > - **Fenix** 7X Solar, 7X Sapphire Solar, 8 i 8 Pro,
@@ -72,7 +73,8 @@ Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/pl-PL/a
 >
 > Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
 
-> [!NOTE]
+> **ℹ️ Uwaga**
+>
 > **Wersja 0.7** dodaje sceny, grupy oraz zegarki Fenix 5, Forerunner 645 i 935. Jeśli sklep pokazuje jeszcze wersję 0.6, poczekaj na aktualizację.
 
 ## 1. Zainstaluj aplikację
@@ -100,7 +102,8 @@ Token to klucz, dzięki któremu zegarek może sterować Twoimi kanałami. Najwy
 
 5. Zapisz i skopiuj token **przyciskiem kopiowania**.
 
-> [!IMPORTANT]
+> **❗ Ważne**
+>
 > SUPLA pokazuje token tylko raz. Zapisz go od razu, najlepiej w menedżerze haseł. Jeśli go zgubisz, utwórz nowy, a stary unieważnij.
 
 ![Budowa tokenu: początek, kropka i dalszy ciąg](grafiki/token.png)
@@ -117,7 +120,8 @@ To samo ID jest na końcu adresu strony kanału: `.../channels/1234`.
 
 ID sceny i grupy znajdziesz tak samo, na ich stronach w SUPLA Cloud.
 
-> [!NOTE]
+> **ℹ️ Uwaga**
+>
 > Na kafelku jest też ID lokalizacji, obok jej nazwy. Tego nie wpisuj.
 
 ## 4. Wpisz ustawienia w telefonie
@@ -182,7 +186,8 @@ Za pierwszym razem zobaczysz „Pobieram kanały”, a potem swoją listę.
 
 **Brama i furtka:** zegarek najpierw pyta, a zaznaczone jest „Nie”. Przejdź na „Tak” i zatwierdź. Brama dostaje jeden impuls, jak z pilota. Gdy czujnik nie potwierdza, że jest zamknięta, zobaczysz pytanie „Ruszyć?”, bo może wtedy ruszyć w dowolną stronę.
 
-> [!WARNING]
+> **⚠️ Ostrzeżenie**
+>
 > Ruszaj bramą tylko wtedy, gdy ją widzisz i nikogo nie ma na jej drodze.
 
 Na Instinctach z dwukolorowym ekranem Suplik jest czarno-biały, tak jak w dolnym rzędzie na [grafice z ekranami](grafiki/ekrany.png).
