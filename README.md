@@ -64,7 +64,13 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0), w zakładce **Zgodne urządzenia**.
 
 > [!NOTE]
-> To wersja testowa. Na prawdziwym zegarku działa na razie na **Instinct 2X Solar**, **Instinct 3 Solar**, **Fenix 7X Solar** i **Fenix 7X Sapphire Solar**. Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
+> To wersja testowa. Według użytkowników działa na zegarkach:
+> - **Instinct** 2X Solar i 3 Solar,
+> - **Fenix** 7X Solar, 7X Sapphire Solar, 8 i 8 Pro,
+> - **Forerunner** 265,
+> - **Venu** i **Venu 2**.
+>
+> Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
 
 > [!NOTE]
 > **Wersja 0.7** dodaje sceny, grupy oraz zegarki Fenix 5, Forerunner 645 i 935. Jeśli sklep pokazuje jeszcze wersję 0.6, poczekaj na aktualizację.
