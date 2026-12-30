@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="86" height="28" viewBox="0 0 86 28" role="img" aria-label="Ważne"><rect width="86" height="28" rx="6" fill="#8250df"/><path d="M10 8h12v9h-6l-3.5 3v-3H10z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 10v2.6M16 14.8v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><text x="30" y="19" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#fff" textLength="46" lengthAdjust="spacingAndGlyphs">Ważne</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="24" viewBox="0 0 84 24" role="img" aria-label="Ważne">
+  <g fill="none" stroke="#8957e5" stroke-width="1.8" stroke-linejoin="round"><path d="M3 4.5h14v11h-6l-3.5 3.5v-3.5H3z"/></g>
+  <g fill="#8957e5" font-family="-apple-system,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-weight="600">
+    <text x="10" y="14" font-size="11" text-anchor="middle">!</text>
+    <text x="25" y="17.5" font-size="16">Ważne</text>
+  </g>
+</svg>
