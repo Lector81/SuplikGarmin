@@ -3,7 +3,7 @@
 Ten plik jest dla osób, które chcą same zbudować aplikację albo zajrzeć do kodu.
 Przewodnik dla użytkowników jest w [README.md](README.md).
 
-Wersja do sklepu powstaje dla wszystkich zegarków pobranych w Garmin SDK Manager, które mają Connect IQ 3.2 lub nowszy
+Wersja do sklepu powstaje dla wszystkich zegarków pobranych w Garmin SDK Manager, które mają Connect IQ 3.1 lub nowszy
 i co najmniej 96 kB pamięci na aplikację. `Zbuduj.bat` buduje własną wersję na Instinct 2X Solar, z tokenem w środku.
 
 Rozkaz dla bramy to jeden impuls, jak z pilota. „Otworzyć?” widać, gdy czujnik podaje, że brama jest zamknięta.
@@ -45,6 +45,7 @@ w ustawieniach aplikacji. Instrukcja, opis i grafiki są w folderze `sklep`.
 - Bramy rolowane (funkcja 950) są pominięte: miałyby sterowanie rolety, bez pytania.
 - Garmin nie ma metody PATCH, której SUPLA używa do akcji. Wysyłamy POST z nagłówkiem
   `X-HTTP-Method-Override: PATCH`, który serwer (Symfony) traktuje jak PATCH.
-- Zegarek używa API `v2.1.0`, bo jego odpowiedź to samo `{connected, enabled, on, …}`.
+- Sceny wymagają API `v2.4` lub nowszego (zegarek używa `v3`), grupy działają w `v2.3.0`. Stan jednych i drugich trzeba zamówić przez `include=state`.
+- Do kanałów zegarek używa API `v2.1.0`, bo jego odpowiedź to samo `{connected, enabled, on, …}`.
 - Domyślny limit SUPLA w kodzie serwera: 1000 zapytań na godzinę na użytkownika. Publiczne serwery mogą mieć inny.
 - Testy: `npm install && npm test` (składnia i logika) oraz `sh testy/buduj.sh` (narzędzie budujące, udawany kompilator).

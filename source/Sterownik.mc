@@ -15,7 +15,13 @@ class Sterownik {
     function initialize(numer as Number, rodzaj as Number, nazwaKanalu as String) {
         nazwa = nazwaKanalu;
         model = new Model(rodzaj);
-        _klient = new Klient(numer);
+        var typ = "";
+        if (rodzaj == RODZAJ_SCENA) {
+            typ = "S";
+        } else if (rodzaj == RODZAJ_GRUPA_SWIATEL || rodzaj == RODZAJ_GRUPA_ROLET) {
+            typ = "G";
+        }
+        _klient = new Klient(numer, typ);
         _timer = new Timer.Timer();
     }
 
@@ -31,8 +37,12 @@ class Sterownik {
         zrob(model.potwierdzono(swiezszyNiz(30000)));
     }
 
-    // Pozycja z ekranu wyboru rolety albo ściemniacza.
+    // Pozycja z ekranu wyboru rolety, ściemniacza albo grupy.
     function wybrano(ktore as Number) as Void {
+        if (model.rodzaj == RODZAJ_GRUPA_SWIATEL) {
+            zrob(model.wybranoGrupe(ktore));
+            return;
+        }
         zrob(model.rodzaj == RODZAJ_SCIEMNIACZ ? model.wybranoJasnosc(ktore) : model.wybranoRolete(ktore));
     }
 
@@ -76,7 +86,47 @@ class Sterownik {
         if (kod == 200) {
             _czasOdczytu = System.getTimer();
         }
+        if (dane instanceof Dictionary && (model.rodzaj == RODZAJ_GRUPA_SWIATEL || model.rodzaj == RODZAJ_GRUPA_ROLET || model.rodzaj == RODZAJ_SCENA)) {
+            var stan = dane["state"];
+            if (model.rodzaj == RODZAJ_SCENA) {
+                var trwa = stan instanceof Dictionary ? stan["executing"] : null;
+                zrob(model.poOdczycie(kod, true, trwa instanceof Boolean ? trwa : null, null, null));
+            } else {
+                poOdczycieGrupy(kod, stan);
+            }
+            return;
+        }
         zrob(model.poOdczycie(kod, polaczony, wlaczony, polozenie, tekst));
+    }
+
+    // Stan grupy to stany jej kanałów: { "12" => { "connected" => true, "on" => true }, ... }.
+    private function poOdczycieGrupy(kod as Number, stany) as Void {
+        var rolety = model.rodzaj == RODZAJ_GRUPA_ROLET;
+        var online = 0;
+        var czynne = 0;
+        var suma = 0;
+        var ile = 0;
+        if (stany instanceof Dictionary) {
+            var lista = stany.values();
+            for (var i = 0; i < lista.size(); i++) {
+                var s = lista[i];
+                if (s instanceof Dictionary && s["connected"] == true) {
+                    online = online + 1;
+                    var p = s["shut"];
+                    if (rolety && p instanceof Number) {
+                        suma = suma + p;
+                        ile = ile + 1;
+                        if (p >= 100) {
+                            czynne = czynne + 1;
+                        }
+                    } else if (!rolety && s["on"] == true) {
+                        czynne = czynne + 1;
+                    }
+                }
+            }
+        }
+        zrob(model.poOdczycie(kod, online > 0, czynne > 0, ile > 0 ? suma / ile : null,
+            (rolety ? "Zamkn. " : "Włączone ") + czynne + "/" + online));
     }
 
     // Bez pomiaru serwer podaje temperaturę poniżej -270 albo wilgotność poniżej zera.
@@ -122,12 +172,21 @@ class Sterownik {
         } else if (co == ROB_WYBIERZ) {
             var pozycje = ["Otwórz", "Stop", "Zamknij"] as Array<String>;
             var opis = model.opisStanu();
+            var pierwszy = 1;
             if (model.rodzaj == RODZAJ_SCIEMNIACZ) {
                 pozycje = [model.stan ? "Wyłącz" : "Włącz", "25%", "50%", "75%", "100%"] as Array<String>;
                 opis = "Jasność";
+                pierwszy = 0;
+            } else if (model.rodzaj == RODZAJ_GRUPA_SWIATEL) {
+                pozycje = ["Włącz", "Wyłącz"] as Array<String>;
+                opis = "Wszystkie";
+                // Najczęściej chcemy odwrotnie niż teraz: gdy coś świeci, wyłączyć.
+                pierwszy = model.stan ? 1 : 0;
+            } else if (model.rodzaj == RODZAJ_GRUPA_ROLET) {
+                opis = "Wszystkie";
             }
             var wybor = new ListaView(nazwa, opis, pozycje);
-            wybor.wybrany = model.rodzaj == RODZAJ_SCIEMNIACZ ? 0 : 1;
+            wybor.wybrany = pierwszy;
             WatchUi.pushView(wybor, new WyborDelegate(wybor, self), WatchUi.SLIDE_IMMEDIATE);
         } else if (co != ROB_NIC) {
             _timer.stop();
@@ -163,6 +222,12 @@ class Sterownik {
         }
         if (co == ROB_JASNOSC) {
             return "SET_RGBW_PARAMETERS";
+        }
+        if (co == ROB_URUCHOM) {
+            return "EXECUTE";
+        }
+        if (co == ROB_PRZERWIJ) {
+            return "INTERRUPT";
         }
         return "STOP";
     }

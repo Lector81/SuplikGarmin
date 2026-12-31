@@ -5,7 +5,7 @@ const path = require("path");
 const { drzewo, wczytajModel } = require("./monkeyc.js");
 const zrodla = path.join(__dirname, "..", "source");
 const M = wczytajModel(path.join(zrodla, "Model.mc"));
-const ROZKAZY = [M.ROB_WLACZ, M.ROB_WYLACZ, M.ROB_IMPULS_BRAMY, M.ROB_OTWORZ_FURTKE, M.ROB_ODSLON, M.ROB_STOP, M.ROB_ZASLON, M.ROB_JASNOSC];
+const ROZKAZY = [M.ROB_WLACZ, M.ROB_WYLACZ, M.ROB_IMPULS_BRAMY, M.ROB_OTWORZ_FURTKE, M.ROB_ODSLON, M.ROB_STOP, M.ROB_ZASLON, M.ROB_JASNOSC, M.ROB_URUCHOM, M.ROB_PRZERWIJ];
 
 function nowy(rodzaj) {
   const m = new M.Model();
@@ -172,23 +172,57 @@ test("pomiar i czujnik: tylko odczyt", () => {
   assert.equal(c.nacisnietoStart(true), M.ROB_ODCZYT);
 });
 
+test("scena: pytanie, uruchomienie i przerwanie", () => {
+  const m = zeStanem(false, M.RODZAJ_SCENA);
+  assert.equal(m.opisStanu(), "Gotowa");
+  assert.equal(m.nacisnietoStart(true), M.ROB_PYTAJ);
+  assert.equal(m.opisPytania(), "Uruchomić?");
+  assert.equal(m.potwierdzono(true), M.ROB_URUCHOM);
+  assert.equal(m.poRozkazie(202), M.ROB_CZEKAJ);
+  m.poCzekaniu();
+  assert.equal(m.poOdczycie(200, true, true, null), M.ROB_NIC);
+  assert.equal(m.opisStanu(), "Trwa");
+  assert.equal(m.nacisnietoStart(true), M.ROB_PYTAJ);
+  assert.equal(m.opisPytania(), "Przerwać?");
+  assert.equal(m.potwierdzono(true), M.ROB_PRZERWIJ);
+});
+
+test("grupy: światła i rolety", () => {
+  const m = nowy(M.RODZAJ_GRUPA_SWIATEL);
+  m.odswiez();
+  m.poOdczycie(200, true, true, null, "Włączone 2/5");
+  assert.equal(m.opisStanu(), "Włączone 2/5");
+  assert.equal(m.nacisnietoStart(true), M.ROB_WYBIERZ);
+  assert.equal(m.wybranoGrupe(1), M.ROB_WYLACZ);
+  assert.equal(m.poRozkazie(202), M.ROB_CZEKAJ);
+  m.poCzekaniu();
+  assert.equal(m.poOdczycie(200, true, false, null, "Włączone 0/5"), M.ROB_NIC);
+  const r = nowy(M.RODZAJ_GRUPA_ROLET);
+  r.odswiez();
+  r.poOdczycie(200, true, false, 40, "Zamkn. 1/3");
+  assert.equal(r.nacisnietoStart(true), M.ROB_WYBIERZ);
+  assert.equal(r.wybranoRolete(2), M.ROB_ZASLON);
+  assert.equal(r.poRozkazie(202), M.ROB_CZEKAJ);
+  assert.equal(r.wybranoRolete(1), M.ROB_STOP, "stop działa od razu");
+});
+
 test("losowo: rozkaz powstaje tylko z właściwego przycisku", () => {
   let z = 7;
   const los = (n) => (z = (Math.imul(z, 1103515245) + 12345) >>> 0, (z >>> 16) % n);
   const kody = [200, 202, 401, 404, 500, -104, -300, -400];
-  const skad = { 0: "start", 1: "tak", 2: "tak", 3: "roleta", 4: "jasnosc" };
-  for (const rodzaj of [0, 1, 2, 3, 4, 5, 6]) {
+  const skad = { 0: "start", 1: "tak", 2: "tak", 3: "roleta", 4: "jasnosc", 7: "grupa", 8: "roleta", 9: "tak" };
+  for (const rodzaj of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
     const m = nowy(rodzaj);
     let rozkazy = 0;
     for (let i = 0; i < 50000; i++) {
-      const k = ["start", "tak", "roleta", "odswiez", "poRozkazie", "poCzekaniu", "poOdczycie", "jasnosc"][los(8)];
+      const k = ["start", "tak", "roleta", "odswiez", "poRozkazie", "poCzekaniu", "poOdczycie", "jasnosc", "grupa"][los(9)];
       const r = k === "start" ? m.nacisnietoStart(los(2) > 0) : k === "tak" ? m.potwierdzono(los(2) > 0)
-        : k === "roleta" ? m.wybranoRolete(los(4)) : k === "jasnosc" ? m.wybranoJasnosc(los(6)) : k === "odswiez" ? m.odswiez()
+        : k === "roleta" ? m.wybranoRolete(los(4)) : k === "grupa" ? m.wybranoGrupe(los(3)) : k === "jasnosc" ? m.wybranoJasnosc(los(6)) : k === "odswiez" ? m.odswiez()
         : k === "poRozkazie" ? m.poRozkazie(kody[los(8)]) : k === "poCzekaniu" ? m.poCzekaniu()
         : m.poOdczycie(kody[los(3)], los(4) > 0, [true, false, null][los(3)], [null, 0, 50, 100][los(4)]);
       if (ROZKAZY.includes(r)) { assert.equal(k, skad[rodzaj]); rozkazy++; }
       m.opisStanu(); m.opisPrzycisku();
     }
-    if (rodzaj >= 5) assert.equal(rozkazy, 0); else assert.ok(rozkazy > 100);
+    if (rodzaj === 5 || rodzaj === 6) assert.equal(rozkazy, 0); else assert.ok(rozkazy > 100);
   }
 });

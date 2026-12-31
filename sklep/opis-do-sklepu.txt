@@ -14,16 +14,18 @@ Co potrafi:
 - rolety: otwórz, stop, zamknij, podgląd położenia
 - ściemniacze: włącz, wyłącz, jasność 25, 50, 75 lub 100%
 - temperatura, wilgotność i czujniki otwarcia: podgląd
-- do 10 kanałów w wybranej kolejności
+- sceny: uruchom i przerwij, zawsze z osobnym pytaniem
+- grupy świateł i rolet: sterowanie wszystkimi naraz
+- razem do 10 kanałów, scen i grup w wybranej kolejności
 
 Czego potrzebujesz:
 - konta w SUPLA Cloud i urządzeń dodanych do tego konta
 - telefonu połączonego z zegarkiem i z internetem
 
 Jak zacząć:
-1. W SUPLA Cloud utwórz osobisty token dostępu (Moje konto, Bezpieczeństwo, Osobiste tokeny dostępu) z prawami channels_r i channels_ea.
+1. W SUPLA Cloud utwórz osobisty token dostępu (Moje konto, Bezpieczeństwo, Osobiste tokeny dostępu) z prawami channels_r i channels_ea. Do scen dodaj scenes_r i scenes_ea, a do grup channelgroups_r i channelgroups_ea.
 2. Zapisz numery kanałów, które chcesz mieć na zegarku. Numer widać w adresie strony kanału.
-3. W telefonie otwórz ustawienia aplikacji Suplik. Wklej token i wpisz numery po przecinku, na przykład: 12, 34, 56. Możesz dodać własne nazwy: 12 Brama, 34 Lampa.
+3. W telefonie otwórz ustawienia aplikacji Suplik. Wklej token i wpisz numery po przecinku, na przykład: 12, 34, 56. Możesz dodać własne nazwy: 12 Brama, 34 Lampa. Przed numerem sceny wpisz S, a przed numerem grupy G: S5, G7.
 4. Uruchom aplikację na zegarku.
 
 Po zmianie ustawień zamknij aplikację na zegarku i otwórz ją ponownie.
@@ -31,7 +33,7 @@ Po zmianie ustawień zamknij aplikację na zegarku i otwórz ją ponownie.
 Obsługa: UP i DOWN przewijają listę, START (na Instinct: GPS) zatwierdza, BACK wraca. Na zegarku dotykowym przesuń palcem, żeby przewinąć, i dotknij zaznaczonego wiersza, żeby zatwierdzić.
 
 Prywatność:
-Token i numery kanałów wpisujesz w ustawieniach aplikacji w telefonie, więc przechodzą one przez aplikację Garmin. Zegarek łączy się tylko z Twoim serwerem SUPLA. Autor aplikacji nie dostaje żadnych danych i nie ma własnego serwera. Token działa na wszystkie kanały konta. Po zgubieniu zegarka usuń token w SUPLA Cloud.
+Token i numery kanałów wpisujesz w ustawieniach aplikacji w telefonie, więc przechodzą one przez aplikację Garmin. Zegarek łączy się tylko z Twoim serwerem SUPLA. Autor aplikacji nie dostaje żadnych danych i nie ma własnego serwera. Token działa na wszystkie kanały konta, a po dodaniu praw także na sceny i grupy. Po zgubieniu zegarka usuń token w SUPLA Cloud.
 
 Suplik nie jest produktem SUPLA ani Garmin i nie jest z nimi powiązany.
 
@@ -46,14 +48,16 @@ Features:
 - roller shutters: open, stop, close, current position
 - dimmers: on, off, brightness 25, 50, 75 or 100%
 - temperature, humidity and opening sensors: read only
-- up to 10 channels in the order you choose
+- scenes: run and interrupt, always with a separate confirmation
+- groups of lights and roller shutters
+- up to 10 channels, scenes and groups in the order you choose
 
 You need a SUPLA Cloud account with your devices added, and a phone connected to the watch and to the internet.
 
 Getting started:
-1. In SUPLA Cloud create a personal access token with the scopes channels_r and channels_ea.
+1. In SUPLA Cloud create a personal access token with the scopes channels_r and channels_ea. For scenes add scenes_r and scenes_ea, for groups channelgroups_r and channelgroups_ea.
 2. Note the numbers of the channels you want. The number is in the address of the channel page.
-3. Open the Suplik settings on your phone. Paste the token and enter the channel numbers separated by commas, for example: 12, 34, 56.
+3. Open the Suplik settings on your phone. Paste the token and enter the channel numbers separated by commas, for example: 12, 34, 56. Put S before a scene number and G before a group number: S5, G7.
 4. Start the app on the watch.
 
 Controls: UP and DOWN scroll, START (GPS on Instinct) confirms, BACK goes back. On touch watches swipe to scroll and tap the highlighted row to confirm.
@@ -61,19 +65,18 @@ Controls: UP and DOWN scroll, START (GPS on Instinct) confirms, BACK goes back. 
 After changing the settings, close the app on the watch and open it again.
 
 Privacy:
-You enter the token and channel numbers in the app settings on your phone, so they pass through the Garmin app. The watch connects only to your SUPLA server. The author receives no data and runs no server. The token works for all channels of the account. If you lose the watch, delete the token in SUPLA Cloud.
+You enter the token and channel numbers in the app settings on your phone, so they pass through the Garmin app. The watch connects only to your SUPLA server. The author receives no data and runs no server. The token works for all channels of the account, and for scenes and groups if you add those scopes. If you lose the watch, delete the token in SUPLA Cloud.
 
 Suplik is not a product of SUPLA or Garmin and is not affiliated with them.
 
 
 CO NOWEGO (pole What's New)
 
-Wersja 0.6:
-- ściemniacze, temperatura, wilgotność i czujniki otwarcia
-- jeden nieobsługiwany kanał nie blokuje już pozostałych
-- kanały bez nazwy w SUPLA Cloud mają prostą nazwę, np. Brama
-- nowe ustawienie: szybkie potwierdzanie bramy i furtki
-- nowa ikona i kolory
+Wersja 0.7:
+- sceny: uruchamianie i przerywanie (w ustawieniach wpisz np. S5)
+- grupy świateł i rolet (w ustawieniach wpisz np. G7)
+- sceny i grupy wymagają nowego tokenu z dodatkowymi prawami, zwykłe kanały działają ze starym
+- starsze zegarki, m.in. Fenix 5, Forerunner 645 i 935
 
 
 NOTATKA DLA GARMINA (jeśli formularz ma takie pole)

@@ -356,7 +356,7 @@ public class Buduj {
             if (!(x instanceof Map<?, ?> c) || !(c.get("connectIQVersion") instanceof String w) || !w.matches("[0-9]+[.][0-9]+.*")) return "brak wersji systemu";
             String[] n = w.split("[.]");
             int wersja = Integer.parseInt(n[0]) * 100 + Integer.parseInt(n[1].replaceAll("[^0-9].*", ""));
-            if (wersja < 302) return "za stary system " + w;
+            if (wersja < 301) return "za stary system " + w;
         }
         return null;
     }

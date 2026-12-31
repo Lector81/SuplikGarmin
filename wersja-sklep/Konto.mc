@@ -21,7 +21,7 @@ module Konto {
         return s == null ? "" : s;
     }
 
-    // Pytanie o bramę: czy od razu zaznaczone jest "Tak".
+    // Pytanie o bramę, furtkę i scenę: czy od razu zaznaczone jest "Tak".
     function szybko() as Boolean {
         var w = Application.Properties.getValue("Szybko");
         return w instanceof Boolean ? w : false;
@@ -30,7 +30,7 @@ module Konto {
     // Zmienia się, gdy użytkownik zmieni token albo kanały. Liczba na początku: po zmianie
     // sposobu nadawania nazw zwiększ ją, a zegarek po aktualizacji pobierze kanały od nowa.
     function podpis() as Number {
-        return ("2|" + token() + "|" + ustawienie("Kanaly")).hashCode();
+        return ("3|" + token() + "|" + ustawienie("Kanaly")).hashCode();
     }
 
     function pierwszyEkran() {

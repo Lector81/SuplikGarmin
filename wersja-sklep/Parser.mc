@@ -102,7 +102,8 @@ class Parser {
         return "Zły koniec tokenu, znaków: " + kropka + "+" + (token.length() - kropka - 1) + ". Skopiuj cały.";
     }
 
-    // "12, 34 Brama, 56" -> [[12, ""], [34, "Brama"], [56, ""]]. Najwyżej 10 kanałów, bez powtórzeń.
+    // "12, 34 Brama, S5, G7 Rolety" -> [[12, "", ""], [34, "Brama", ""], [5, "", "S"], [7, "Rolety", "G"]].
+    // S = scena, G = grupa. Najwyżej 10 pozycji, bez powtórzeń.
     // null = coś jest wpisane źle.
     function kanaly(tekst as String) as Array or Null {
         var wynik = [] as Array;
@@ -112,6 +113,14 @@ class Parser {
             if (znak(tekst, i).equals(" ") || koniecWpisu(znak(tekst, i))) {
                 i = i + 1;
             } else {
+                var typ = "";
+                if ("SsGg".find(znak(tekst, i)) != null) {
+                    typ = "Ss".find(znak(tekst, i)) != null ? "S" : "G";
+                    i = i + 1;
+                    while (i < n && znak(tekst, i).equals(" ")) {
+                        i = i + 1;
+                    }
+                }
                 var od = i;
                 while (i < n && "0123456789".find(znak(tekst, i)) != null) {
                     i = i + 1;
@@ -132,12 +141,13 @@ class Parser {
                 }
                 var jest = false;
                 for (var j = 0; j < wynik.size(); j++) {
-                    if ((wynik[j] as Array)[0] == numer) {
+                    var w = wynik[j] as Array;
+                    if (w[0] == numer && typ.equals(w[2])) {
                         jest = true;
                     }
                 }
                 if (!jest && wynik.size() < 10) {
-                    wynik.add([numer, tekst.substring(od, i) as String]);
+                    wynik.add([numer, tekst.substring(od, i) as String, typ]);
                 }
             }
         }
@@ -168,6 +178,15 @@ class Parser {
             return RODZAJ_CZUJNIK;
         }
         return null;
+    }
+
+    // Rodzaj grupy. Grup bram i furtek celowo nie ma: jeden rozkaz ruszałby naraz kilkoma bramami.
+    function rodzajGrupy(funkcja as Number) as Number or Null {
+        var r = rodzaj(funkcja);
+        if (r == RODZAJ_SWIATLO || r == RODZAJ_SCIEMNIACZ) {
+            return RODZAJ_GRUPA_SWIATEL;
+        }
+        return r == RODZAJ_ROLETA ? RODZAJ_GRUPA_ROLET : null;
     }
 
     // Nazwa kanału, któremu nikt nie nadał nazwy w SUPLA Cloud.

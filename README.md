@@ -73,10 +73,6 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 >
 > Masz inny model? Napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
 
-> <img src="grafiki/etykieta-uwaga.svg" alt="Uwaga" height="24">
->
-> **Wersja 0.7** dodaje sceny, grupy oraz zegarki Fenix 5, Forerunner 645 i 935. Jeśli sklep pokazuje jeszcze wersję 0.6, poczekaj na aktualizację.
-
 ## 1. Zainstaluj aplikację
 
 1. Otwórz **w telefonie** [stronę Suplika w sklepie Connect IQ](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0). Powinna otworzyć się w aplikacji Connect IQ.
@@ -94,7 +90,7 @@ Token to klucz, dzięki któremu zegarek może sterować Twoimi kanałami. Najwy
    - ✅ **odczyt** (`channels_r`),
    - ✅ **wykonywanie akcji** (`channels_ea`).
 
-   Jeśli chcesz używać **scen** lub **grup** (od wersji 0.7), włącz też odczyt i wykonywanie akcji przy nich:
+   Jeśli chcesz używać **scen** lub **grup**, włącz też odczyt i wykonywanie akcji przy nich:
    - sceny: `scenes_r` i `scenes_ea`,
    - grupy kanałów: `channelgroups_r` i `channelgroups_ea`.
 
@@ -149,7 +145,7 @@ Zegarek pobierze nazwy z SUPLA Cloud. To najszybszy sposób. Kanał bez nazwy w 
 
 Zegarek pokaże Twoje nazwy, a w SUPLA nic się nie zmieni. Przydaje się, gdy nazwy w SUPLA są długie.
 
-### Sceny i grupy (od wersji 0.7)
+### Sceny i grupy
 
 Przed ID sceny wpisz literę **S**, a przed ID grupy literę **G**:
 

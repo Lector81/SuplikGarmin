@@ -97,7 +97,7 @@ module Rysunki {
         var p = model.pozycja;
         var g = grubosc(dc);
         dc.setPenWidth(g);
-        if (model.rodzaj == RODZAJ_ROLETA) {
+        if (model.rodzaj == RODZAJ_ROLETA || model.rodzaj == RODZAJ_GRUPA_ROLET) {
             if (p == null) {
                 pytajnik(dc, x, y);
             } else {
@@ -113,7 +113,15 @@ module Rysunki {
             dc.fillRectangle(x - r / 6, y - r, r / 3, r * 3 / 2);
         } else if (s == null) {
             pytajnik(dc, x, y);
-        } else if (model.rodzaj == RODZAJ_SWIATLO || model.rodzaj == RODZAJ_SCIEMNIACZ) {
+        } else if (model.rodzaj == RODZAJ_SCENA) {
+            // Trójkąt: można uruchomić. Kwadrat: trwa, można przerwać.
+            dc.setColor(s ? kolor(0xFF9F2E, 0xFF5500) : zielony(), Graphics.COLOR_TRANSPARENT);
+            if (s) {
+                dc.fillRectangle(x - r * 3 / 4, y - r * 3 / 4, r * 3 / 2, r * 3 / 2);
+            } else {
+                dc.fillPolygon([[x - r * 2 / 3, y - r], [x + r, y], [x - r * 2 / 3, y + r]]);
+            }
+        } else if (model.rodzaj == RODZAJ_SWIATLO || model.rodzaj == RODZAJ_SCIEMNIACZ || model.rodzaj == RODZAJ_GRUPA_SWIATEL) {
             dc.setColor(s ? kolor(0xFFD23C, 0xFFAA00) : kolor(0xAAAAAA, 0xAAAAAA), Graphics.COLOR_TRANSPARENT);
             if (s) {
                 dc.fillCircle(x, y, r);

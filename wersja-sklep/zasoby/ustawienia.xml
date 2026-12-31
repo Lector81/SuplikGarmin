@@ -2,10 +2,10 @@
     <strings>
         <string id="TokenTytul">Token SUPLA</string>
         <string id="TokenOpis">Osobisty token dostępu z SUPLA Cloud</string>
-        <string id="KanalyTytul">Numery kanałów</string>
-        <string id="KanalyOpis">Np. 12, 34, 56 albo 12 Brama, 34 Lampa</string>
-        <string id="SzybkoTytul">Szybkie potwierdzanie bramy i furtki</string>
-        <string id="SzybkoOpis">W pytaniu od razu zaznaczone jest Tak</string>
+        <string id="KanalyTytul">Numery kanałów, scen i grup</string>
+        <string id="KanalyOpis">Np. 12, 34 Lampa. Scena: S5, grupa: G7</string>
+        <string id="SzybkoTytul">Szybkie potwierdzanie</string>
+        <string id="SzybkoOpis">W pytaniu o bramę, furtkę i scenę od razu zaznaczone jest Tak</string>
     </strings>
     <properties>
         <property id="Token" type="string"></property>

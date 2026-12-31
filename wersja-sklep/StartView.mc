@@ -63,7 +63,7 @@ class StartView extends WatchUi.View {
         }
         var k = (new Parser()).kanaly(wpis);
         if (k == null) {
-            koniec("Popraw numery kanałów, np. 12, 34, 56");
+            koniec("Popraw numery, np. 12, 34, S5, G7");
             return;
         }
         if (k.size() == 0) {
@@ -95,7 +95,7 @@ class StartView extends WatchUi.View {
         }
         _tekst = "Pobieram kanały " + (i + 1) + "/" + _kanaly.size();
         WatchUi.requestUpdate();
-        var klient = new Klient((_kanaly[i] as Array)[0] as Number);
+        var klient = new Klient((_kanaly[i] as Array)[0] as Number, (_kanaly[i] as Array)[2] as String);
         klient.opis(method(:poOpisie));
     }
 
@@ -115,7 +115,7 @@ class StartView extends WatchUi.View {
     }
 
     // Kanał, którego nie da się użyć, nie może zablokować pozostałych.
-    private function pomin(numer as Number, powod as String) as Void {
+    private function pomin(numer as String, powod as String) as Void {
         _pominiete = _pominiete + (_pominiete.equals("") ? "" : ", ") + numer;
         _powod = powod;
         _ktory = _ktory + 1;
@@ -131,10 +131,15 @@ class StartView extends WatchUi.View {
             return;
         }
         var k = _kanaly[_ktory] as Array;
-        var numer = k[0] as Number;
+        var typ = k[2] as String;
+        // Tak, jak wpisał to użytkownik: 12, S5 albo G7.
+        var numer = typ + (k[0] as Number).toString();
         if (kod != 200 || !(dane instanceof Dictionary)) {
             var opis = (new Model(RODZAJ_SWIATLO)).opisBledu(kod);
-            if (kod == 403 || kod == 404) {
+            if (kod == 403 && !typ.equals("")) {
+                // Token sprzed wersji 0.7 nie ma praw do scen i grup.
+                pomin(numer + " (token bez praw)", "Token bez praw do " + (typ.equals("S") ? "scen" : "grup") + ". Utwórz nowy");
+            } else if (kod == 403 || kod == 404) {
                 pomin(numer, opis + ": " + numer);
             } else {
                 koniec(opis + ". " + Rysunki.nazwaPrzycisku() + ": ponów");
@@ -143,11 +148,13 @@ class StartView extends WatchUi.View {
         }
         var f = dane["functionId"];
         var rodzaj = null;
-        if (f instanceof Number) {
-            rodzaj = (new Parser()).rodzaj(f);
+        if (typ.equals("S")) {
+            rodzaj = RODZAJ_SCENA;
+        } else if (f instanceof Number) {
+            rodzaj = typ.equals("G") ? (new Parser()).rodzajGrupy(f) : (new Parser()).rodzaj(f);
         }
         if (rodzaj == null) {
-            pomin(numer, "Kanału " + numer + " zegarek nie obsługuje");
+            pomin(numer, numer + ": zegarek tego nie obsługuje");
             return;
         }
         var nazwa = k[1] as String;
@@ -156,9 +163,13 @@ class StartView extends WatchUi.View {
             nazwa = c;
         }
         if (nazwa.equals("")) {
-            nazwa = (new Parser()).nazwaDomyslna(f as Number);
+            if (typ.equals("")) {
+                nazwa = (new Parser()).nazwaDomyslna(f as Number);
+            } else {
+                nazwa = typ.equals("S") ? "Scena" : "Grupa";
+            }
         }
-        _gotowe.add([numer, rodzaj, nazwa]);
+        _gotowe.add([k[0], rodzaj, nazwa]);
         _ktory = _ktory + 1;
         nastepny();
     }

@@ -18,7 +18,10 @@ enum {
     RODZAJ_ROLETA = 3,
     RODZAJ_SCIEMNIACZ = 4,
     RODZAJ_POMIAR = 5,
-    RODZAJ_CZUJNIK = 6
+    RODZAJ_CZUJNIK = 6,
+    RODZAJ_GRUPA_SWIATEL = 7,
+    RODZAJ_GRUPA_ROLET = 8,
+    RODZAJ_SCENA = 9
 }
 
 enum {
@@ -34,22 +37,24 @@ enum {
     ROB_ODSLON = 9,
     ROB_STOP = 10,
     ROB_ZASLON = 11,
-    ROB_JASNOSC = 12
+    ROB_JASNOSC = 12,
+    ROB_URUCHOM = 13,
+    ROB_PRZERWIJ = 14
 }
 
 // Każda metoda zwraca, co ma teraz zrobić reszta aplikacji (ROB_...).
 // Rozkazy zwracają WYŁĄCZNIE metody wywołane przyciskiem:
-//   nacisnietoStart() - światło, potwierdzono() - brama i furtka, wybranoRolete() - roleta,
-//   wybranoJasnosc() - ściemniacz. Pomiary i czujniki nie wysyłają żadnych rozkazów.
+//   nacisnietoStart() - światło, potwierdzono() - brama, furtka i scena,
+//   wybranoRolete() - roleta i grupa rolet, wybranoJasnosc() - ściemniacz, wybranoGrupe() - grupa świateł. Pomiary i czujniki nie wysyłają żadnych rozkazów.
 // Odpowiedź serwera, błąd ani upływ czasu nigdy nie powodują wysłania rozkazu.
 class Model {
     var rodzaj as Number = 0;
     var faza as Number = 0;
-    // Światło i ściemniacz: czy włączone. Brama, furtka, czujnik: czy zamknięte (null, gdy nie wiadomo).
+    // Światło, ściemniacz i grupa świateł: czy włączone. Scena: czy trwa. Brama, furtka, czujnik: czy zamknięte (null, gdy nie wiadomo).
     var stan as Boolean or Null = null;
     // Roleta: ile procent zamknięcia. Ściemniacz: ile procent jasności.
     var pozycja as Number or Null = null;
-    // Pomiar gotowy do pokazania, np. "21,5°C".
+    // Pomiar albo stan grupy gotowy do pokazania, np. "21,5°C" albo "Włączone 2/5".
     var pomiar as String = "";
     // Jasność do wysłania przy ROB_JASNOSC.
     var jasnosc as Number = 0;
@@ -80,14 +85,14 @@ class Model {
 
     // swiezy: czy ostatni udany odczyt był przed chwilą.
     function nacisnietoStart(swiezy as Boolean) as Number {
-        if (rodzaj == RODZAJ_ROLETA) {
+        if (czyRoleta()) {
             // STOP musi być dostępny także wtedy, gdy trwa odczyt położenia.
             return faza == FAZA_ROZKAZ ? ROB_NIC : ROB_WYBIERZ;
         }
         if (faza != FAZA_WOLNA) {
             return ROB_NIC;
         }
-        if (rodzaj == RODZAJ_BRAMA || rodzaj == RODZAJ_FURTKA) {
+        if (czyPytanie()) {
             // Pytanie zawsze opiera się na świeżym stanie.
             if (odczytany && swiezy) {
                 return ROB_PYTAJ;
@@ -95,6 +100,9 @@ class Model {
             odswiez();
             _pytaj = true;
             return ROB_ODCZYT;
+        }
+        if (rodzaj == RODZAJ_GRUPA_SWIATEL) {
+            return ROB_WYBIERZ;
         }
         // Gdy nie wiadomo, co się dzieje z lampą, przycisk tylko odczytuje stan. Pomiary i czujniki zawsze.
         if (stan == null || rodzaj == RODZAJ_POMIAR || rodzaj == RODZAJ_CZUJNIK) {
@@ -110,7 +118,7 @@ class Model {
 
     // Użytkownik wybrał "Tak" na osobnym ekranie z pytaniem.
     function potwierdzono(swiezy as Boolean) as Number {
-        if (rodzaj != RODZAJ_BRAMA && rodzaj != RODZAJ_FURTKA) {
+        if (!czyPytanie()) {
             return ROB_NIC;
         }
         if (faza != FAZA_WOLNA || !odczytany) {
@@ -121,12 +129,15 @@ class Model {
             return ROB_NIC;
         }
         rozkaz();
+        if (rodzaj == RODZAJ_SCENA) {
+            return stan ? ROB_PRZERWIJ : ROB_URUCHOM;
+        }
         return rodzaj == RODZAJ_BRAMA ? ROB_IMPULS_BRAMY : ROB_OTWORZ_FURTKE;
     }
 
     // 0 = otwórz, 1 = stop, 2 = zamknij (kolejność z ekranu wyboru).
     function wybranoRolete(ktore as Number) as Number {
-        if (rodzaj != RODZAJ_ROLETA || faza == FAZA_ROZKAZ) {
+        if (!czyRoleta() || faza == FAZA_ROZKAZ) {
             return ROB_NIC;
         }
         if (ktore < 0 || ktore > 2) {
@@ -157,6 +168,27 @@ class Model {
         _celJasnosc = jasnosc;
         _przed = pozycja;
         return ROB_JASNOSC;
+    }
+
+    // 0 = włącz wszystkie, 1 = wyłącz wszystkie (kolejność z ekranu wyboru).
+    function wybranoGrupe(ktore as Number) as Number {
+        if (rodzaj != RODZAJ_GRUPA_SWIATEL || faza != FAZA_WOLNA) {
+            return ROB_NIC;
+        }
+        if (ktore < 0 || ktore > 1) {
+            return ROB_NIC;
+        }
+        rozkaz();
+        return ktore == 0 ? ROB_WLACZ : ROB_WYLACZ;
+    }
+
+    private function czyRoleta() as Boolean {
+        return rodzaj == RODZAJ_ROLETA || rodzaj == RODZAJ_GRUPA_ROLET;
+    }
+
+    // Rodzaje, które przed rozkazem zawsze pytają na osobnym ekranie.
+    private function czyPytanie() as Boolean {
+        return rodzaj == RODZAJ_BRAMA || rodzaj == RODZAJ_FURTKA || rodzaj == RODZAJ_SCENA;
     }
 
     private function czySwiatlo() as Boolean {
@@ -229,7 +261,7 @@ class Model {
             komunikat = "Offline";
             return ROB_NIC;
         }
-        if (wlaczony == null && (czySwiatlo() || rodzaj == RODZAJ_CZUJNIK)) {
+        if (wlaczony == null && (czySwiatlo() || rodzaj == RODZAJ_CZUJNIK || rodzaj == RODZAJ_SCENA)) {
             zapomnij();
             komunikat = "Nieznany stan";
             return ROB_NIC;
@@ -244,7 +276,7 @@ class Model {
             _pytaj = false;
             return ROB_PYTAJ;
         }
-        if (rodzaj == RODZAJ_ROLETA && !_wynik.equals("")) {
+        if (czyRoleta() && !_wynik.equals("")) {
             // Śledzimy ruch rolety, aż stanie (najwyżej 10 odczytów).
             _odczyty = _odczyty + 1;
             if (_odczyty < 3 || (_odczyty < 10 && pozycja != poprzednia)) {
@@ -321,7 +353,10 @@ class Model {
             }
             return pozycja == null ? "Włączony" : "Jasność " + pozycja + "%";
         }
-        if (rodzaj == RODZAJ_POMIAR) {
+        if (rodzaj == RODZAJ_SCENA) {
+            return stan ? "Trwa" : "Gotowa";
+        }
+        if (rodzaj == RODZAJ_POMIAR || rodzaj == RODZAJ_GRUPA_SWIATEL || rodzaj == RODZAJ_GRUPA_ROLET) {
             return pomiar.equals("") ? "Brak odczytu" : pomiar;
         }
         if (rodzaj == RODZAJ_CZUJNIK) {
@@ -344,11 +379,14 @@ class Model {
 
     // Co zrobi zatwierdzenie. Nazwę przycisku dodaje ekran.
     function opisPrzycisku() as String {
-        if (rodzaj == RODZAJ_ROLETA) {
+        if (czyRoleta()) {
             return faza == FAZA_ROZKAZ ? "" : "steruj";
         }
         if (faza != FAZA_WOLNA) {
             return "";
+        }
+        if (rodzaj == RODZAJ_GRUPA_SWIATEL) {
+            return "steruj";
         }
         if (!odczytany) {
             return "sprawdź";
@@ -362,12 +400,18 @@ class Model {
         if (rodzaj == RODZAJ_POMIAR || rodzaj == RODZAJ_CZUJNIK) {
             return "odśwież";
         }
+        if (rodzaj == RODZAJ_SCENA) {
+            return stan ? "przerwij" : "uruchom";
+        }
         return opisPytania().equals("Otworzyć?") ? "otwórz" : "rusz";
     }
 
     // Impuls bramy działa jak pilot: raz otwiera, raz zamyka. "Otworzyć?" pokazujemy,
     // gdy czujnik mówi, że jest zamknięta. Furtkę można tylko otworzyć.
     function opisPytania() as String {
+        if (rodzaj == RODZAJ_SCENA) {
+            return stan ? "Przerwać?" : "Uruchomić?";
+        }
         if (rodzaj == RODZAJ_BRAMA && (stan == null || !stan)) {
             return "Ruszyć?";
         }

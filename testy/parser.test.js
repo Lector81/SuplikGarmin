@@ -33,11 +33,15 @@ test("znaki = na końcu tokenu są uzupełniane", () => {
 });
 
 test("numery i nazwy kanałów", () => {
-  assert.deepEqual(p.kanaly("12, 34 Brama, 56"), [[12, ""], [34, "Brama"], [56, ""]]);
-  assert.deepEqual(p.kanaly("12 34 56"), [[12, ""], [34, ""], [56, ""]]);
-  assert.deepEqual(p.kanaly("12=Lampa mała;34: Roleta\n56 - Furtka,"), [[12, "Lampa mała"], [34, "Roleta"], [56, "Furtka"]]);
-  assert.deepEqual(p.kanaly("5,5,6"), [[5, ""], [6, ""]]);
+  assert.deepEqual(p.kanaly("12, 34 Brama, 56"), [[12, "", ""], [34, "Brama", ""], [56, "", ""]]);
+  assert.deepEqual(p.kanaly("12 34 56"), [[12, "", ""], [34, "", ""], [56, "", ""]]);
+  assert.deepEqual(p.kanaly("12=Lampa mała;34: Roleta\n56 - Furtka,"), [[12, "Lampa mała", ""], [34, "Roleta", ""], [56, "Furtka", ""]]);
+  assert.deepEqual(p.kanaly("5,5,6"), [[5, "", ""], [6, "", ""]]);
   assert.deepEqual(p.kanaly(" "), []);
+  assert.deepEqual(p.kanaly("12, S5, g7 Rolety, S 8: Noc, 5"), [[12, "", ""], [5, "", "S"], [7, "Rolety", "G"], [8, "Noc", "S"], [5, "", ""]]);
+  assert.deepEqual(p.kanaly("S5,s5"), [[5, "", "S"]]);
+  assert.equal(p.kanaly("Salon"), null);
+  assert.equal(p.kanaly("12, G"), null);
   assert.equal(p.kanaly("Brama"), null);
   assert.equal(p.kanaly("12, Brama"), null);
   assert.equal(p.kanaly("12345678901"), null);
@@ -59,4 +63,10 @@ test("nazwy domyślne i rozróżnianie takich samych", () => {
   for (let f = 0; f <= 1100; f++) if (p.rodzaj(f) !== null) assert.notEqual(p.nazwaDomyslna(f), "Kanał", String(f));
   assert.deepEqual(p.rozroznij([[1, 1, "Brama"], [2, 0, "Lampa"], [3, 1, "Brama"]]), [[1, 1, "Brama 1"], [2, 0, "Lampa"], [3, 1, "Brama 3"]]);
   assert.deepEqual(p.rozroznij([]), []);
+});
+
+test("grupy: światła i rolety tak, bramy i furtki nie", () => {
+  for (const f of [130, 140, 180]) assert.equal(p.rodzajGrupy(f), M.RODZAJ_GRUPA_SWIATEL);
+  assert.equal(p.rodzajGrupy(110), M.RODZAJ_GRUPA_ROLET);
+  for (const f of [10, 20, 30, 90, 40, 60, 400]) assert.equal(p.rodzajGrupy(f), null);
 });

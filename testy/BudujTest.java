@@ -53,7 +53,7 @@ public class BudujTest {
         if (!xml.contains(">TAJNY.TOKEN<") || !xml.contains("[5, 0, \"A & <B>\"]") || !xml.contains("[6, 1, \"Ż'/n\"]")) throw new AssertionError(xml);
         if (Files.exists(projekt.resolve("lokalne")) || Files.exists(projekt.resolve("source/Kanaly.mc"))) throw new AssertionError("token został w projekcie");
         Path dev = Files.createTempDirectory("dev");
-        String[][] opisy = {{"fenix7", "786432", "5.0.0"}, {"instinct2x", "98304", "3.4.0"}, {"fenix5", "131072", "3.1.0"}, {"edge1040", "1048576", "5.0.0"}, {"fr55", "65536", "3.4.0"}, {"fenix10x", "786432", "10.0.1"}};
+        String[][] opisy = {{"fenix7", "786432", "5.0.0"}, {"instinct2x", "98304", "3.4.0"}, {"fenix5", "131072", "3.1.0"}, {"edge1040", "1048576", "5.0.0"}, {"fr55", "65536", "3.4.0"}, {"fenix3", "131072", "1.4.5"}, {"stary30", "131072", "3.0.12"}, {"fenix10x", "786432", "10.0.1"}};
         for (String[] o : opisy) {
             Files.createDirectories(dev.resolve(o[0]));
             Files.writeString(dev.resolve(o[0]).resolve("compiler.json"), "{\"deviceId\":\"" + o[0] + "\",\"appTypes\":[{\"memoryLimit\":1000,\"type\":\"datafield\"},{\"memoryLimit\":" + o[1]
@@ -62,7 +62,7 @@ public class BudujTest {
         Files.createDirectories(dev.resolve("zepsuty"));
         Files.writeString(dev.resolve("zepsuty/compiler.json"), "{");
         List<String> modele = Buduj.modele(dev);
-        rowne(modele, List.of("fenix10x", "fenix7", "instinct2x"));
+        rowne(modele, List.of("fenix10x", "fenix5", "fenix7", "instinct2x"));
         blad(() -> Buduj.modele(Files.createTempDirectory("pusty")), "nie ma żadnego");
 
         String kod = Files.readString(Path.of("manifest.xml"));

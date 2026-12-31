@@ -22,6 +22,7 @@ function ekran(o, rysuj, opis) {
     fillRectangle: (x, y, w, h) => el.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${kolor}"/>`),
     drawRectangle: (x, y, w, h) => el.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${kolor}" stroke-width="${gr}"/>`),
     drawRoundedRectangle: (x, y, w, h, r) => el.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="${kolor}" stroke-width="${gr}"/>`),
+    fillPolygon: (p) => el.push(`<polygon points="${p.map((q) => q.join(",")).join(" ")}" fill="${kolor}"/>`),
     drawLine: (a, b, c, d) => el.push(`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${kolor}" stroke-width="${gr}"/>`),
     fillCircle: (x, y, r) => el.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${kolor}"/>`),
     drawCircle: (x, y, r) => el.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${kolor}" stroke-width="${gr}"/>`),
@@ -81,6 +82,11 @@ const ekrany = [
   ["jasność", lista("Salon", "Jasność", ["Wyłącz", "25%", "50%", "75%", "100%"], 2)],
   ["temperatura", kanal(5, null, null, "Temp. na dworze", "", "-12,5°C 100%")],
   ["czujnik", kanal(6, false, null, "Okno kuchnia")],
+  ["grupa świateł", kanal(7, true, null, "Parter", "", "Włączone 2/5")],
+  ["grupa rolet", kanal(8, false, 60, "Rolety", "", "Zamkn. 10/12")],
+  ["scena", kanal(9, false, null, "Wychodzę z domu")],
+  ["scena trwa", kanal(9, true, null, "Wychodzę z domu")],
+  ["scena pytanie", lista("Noc", "Uruchomić?", ["Nie", "Tak"], 0)],
   ["błąd", kanal(1, "?", null, "Brama", "Nie potwierdzono")],
 ];
 const html = ekrany.map(([o, f]) => `<section>${zegarki.map((g) => ekran(g, f, o)).join("")}</section>`).join("");
