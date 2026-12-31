@@ -61,7 +61,7 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 | Vivoactive | 3 Music, 4, 5, 6 |
 | Inne | Enduro, MARQ, Descent, tactix, quatix, D2, Approach S50, S70 i S72 |
 
-Pełną listę znajdziesz na [stronie aplikacji](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=0), w zakładce **Zgodne urządzenia**.
+**[Pełna lista zgodnych urządzeń w sklepie Connect IQ](https://apps.garmin.com/pl-PL/apps/e3cd4e9b-335a-4c5e-9dc7-112ebd98b830?tid=1)**
 
 > <img src="grafiki/etykieta-uwaga.svg" alt="Uwaga" height="24">
 >
