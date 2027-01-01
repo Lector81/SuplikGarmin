@@ -67,7 +67,7 @@ Aplikację można zainstalować na ponad 100 modelach, między innymi:
 >
 > To wersja testowa. Według użytkowników działa na zegarkach:
 > - **Instinct** 2X Solar i 3 Solar,
-> - **Fenix** 7X Solar, 7X Sapphire Solar, 8 i 8 Pro,
+> - **Fenix** 5, 7X Solar, 7X Sapphire Solar, 8 i 8 Pro,
 > - **Forerunner** 265,
 > - **Venu** i **Venu 2**.
 >
@@ -105,6 +105,15 @@ Token to klucz, dzięki któremu zegarek może sterować Twoimi kanałami. Najwy
 ![Budowa tokenu: początek, kropka i dalszy ciąg](grafiki/token.png)
 
 Znaki `==` na końcu też należą do tokenu.
+
+### Własny serwer SUPLA
+
+Masz SUPLA Cloud na własnym serwerze? Adresu nie trzeba nigdzie wpisywać, bo jest zapisany w tokenie, w części po kropce. Utwórz token na swoim serwerze i wklej go tak samo jak zwykły.
+
+- Serwer musi mieć adres **https** z certyfikatem, któremu ufa telefon, np. Let's Encrypt. Sam adres `http://192.168...` nie zadziała, a zegarek pokaże wtedy „Zły koniec tokenu”.
+- Jeśli serwer jest dostępny tylko w domu, telefon musi być w domowej sieci WiFi.
+
+To połączenie nie było jeszcze sprawdzone na zegarku. Jeśli go używasz, napisz w [Issues](https://github.com/Lector81/SuplikGarmin/issues), jak działa.
 
 ## 3. Znajdź ID kanałów
 
@@ -200,7 +209,7 @@ Jeśli zmienisz nazwę kanału w SUPLA Cloud, zegarek sam tego nie zauważy. Zmi
 |---|---|
 | Wpisz token w telefonie | Uzupełnij ustawienia i zsynchronizuj zegarek. |
 | Token bez kropki | Token się uciął. Skopiuj go jeszcze raz przyciskiem kopiowania. |
-| Zły koniec tokenu | Brakuje części po kropce. Wklej cały token. |
+| Zły koniec tokenu | Brakuje części po kropce. Wklej cały token. Przy [własnym serwerze](#własny-serwer-supla) sprawdź, czy ma adres https. |
 | Zły token | Token jest unieważniony lub przepisany z błędem. Utwórz nowy. |
 | Brak uprawnień | Sprawdź, czy token ma prawa `channels_r` i `channels_ea` i czy kanał jest na Twoim koncie. |
 | Token bez praw | Token nie ma praw do scen lub grup. [Utwórz nowy](#2-pobierz-token-z-supla-cloud) i wklej go w ustawieniach. |
